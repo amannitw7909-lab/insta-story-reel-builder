@@ -67,7 +67,7 @@ The app tracks `STAGE` (`'start'`, `'scan'`, `'made'`) and workspace mode `WMODE
 - **`made` (entered as soon as user media or an example set finish loading via `made()`):**
   - Shows `#tabs` (`Story slides` `#t-story` vs `🎵 Reel with music` `#t-reel` when `!PURE && WMODE === 'photos' && !hasVideo()`), chosen-media summary card (`#thumbs`, `#have-t`, `#have-s` date span or `"custom dragged order"`), replace/folder controls, `#traywrap` curation grid (`#tray` 2D pointer/keyboard `⋮⋮` sortable tiles, `×` remove down to min `4` photos or `1` clip, `▶ <len>` trim toggle on video tiles opening `#ptrim` Start/Keep sliders, `#files-add` `+ Add`, `#tray-burst` shortcut when scan burst duplicates exist, `#tray-reset` when manually dragged, `#prems` collapsible Removed drawer with chronological/neighbor `+ Add` restore), and optional title input `#place` (`"Call it"`).
   - Shows primary action buttons: **`▶ Play reel`** (`#reelmake`), **`↻ Remix`** (`#remix`), **`Save reel`** (`#reelsave`), **`Save pictures`** (`#share`), **`Save video`** (`#video`).
-  - Shows **`#stpls`** (`Template` selector on Story tab), **`#music`** controls (`Length` `#durs` / `Template` `#rtpls` / `Story` `#tales` / `Music` `#moods` / `↳ Song` `#tracks` / `Pace` `#cuts` including `Natural clips` when videos exist / `Clip sound` `#vaudio` when videos exist), **`#how`** (`"Change the words"` with 3 modes: `auto`, `mine`, `ai`), **`#moments`** (when a folder scan produced moments), and **`#why`** (`"Why each slide looks the way it does"` + `"Originals in this slide"`).
+  - Shows **`#stpls`** (`Template` selector on Story tab), **`#music`** controls (`Length` `#durs` / `Template` `#rtpls` / `Story` `#tales` / `Music` `#moods` / `↳ Song` `#tracks` / `Pace` `#cuts` including `Natural clips` when videos exist / `Clip sound` `#vaudio` when videos exist), **`#moments`** (`Other sets from this folder`, `#mdet` `Use these N photos`, and skipped/burst restoration — placed right below `#reelstat`), **`#how`** (`"Change the words"` with 3 modes: `auto`, `mine`, `ai`), and **`#why`** (`"Why each slide looks the way it does"` + `"Originals in this slide"`).
   - **Note on `scan` stage:** CSS and `#scanbox` still define a `data-stage="scan"` state, but in the current code `stage('scan')` is never called. Scanning a large folder immediately opens the top moment (`MOMENTS[0]`) in `stage('made')` while rendering `"Other sets from this folder"` in `#moments` below the controls.
 
 ### 3.2 Live Visual Feedback During Loading
@@ -159,9 +159,9 @@ The app tracks `STAGE` (`'start'`, `'scan'`, `'made'`) and workspace mode `WMODE
 
 ### 5.1 Entry Thresholds (`index.html` & `scan.js`)
 - **`Choose photos` (`#files*`):**
-  - `<= 30` files → `direct()` reads EXIF/filename dates via `ASScan.meta()` (worker pass without grouping), decodes up to `2048 px`, sorts chronologically if `>= 60%` have timestamps, and builds immediately.
-  - `> 30` files → hands off to `ASScan.run()`.
-- **`pick a whole folder` (`#folder*`):** Always goes straight to `ASScan.run()`, filtering for `IMG_RX` (`jpg/jpeg/png/webp/heic/heif`). If `<= 30` usable photos remain after classification, `scan.js` skips moment selection and builds immediately from them in chronological order.
+  - `< 6` files or sets containing video clips → `direct()` reads EXIF/filename dates via `ASScan.meta()` (worker pass without grouping) and video metadata via `inspectVideo()`, decodes up to `2048 px`, sorts chronologically if `>= 60%` have timestamps, and builds immediately.
+  - `>= 6` photo-only files → hands off to `ASScan.run()` (falling back to `direct()` if unavailable, e.g. under `file://`).
+- **`or pick a whole folder` (`#folder*`):** Always goes straight to `ASScan.run()`, filtering for `IMG_RX` (`jpg/jpeg/png/webp/heic/heif`). Folders with `<= 30` usable photos still run quality/burst picking (`pick(mo, { keepAll: true })`) and render `"Other sets from this folder"` (`#moments`), `"Use these N photos"` (`#mdet`), and `"burst duplicate"` restoration in `.mskip` (auto-expanded whenever burst duplicates are detected).
 
 ### 5.2 Stage 1 & 3 — Parallel Metadata + Pixel Scoring (`scan-worker.js`)
 - Spawns `clamp(hardwareConcurrency - 1, 1, 6)` workers, keeping 2 files in flight per worker.

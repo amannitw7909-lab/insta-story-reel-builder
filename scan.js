@@ -113,7 +113,7 @@ function make(kind, items, m, home) {
 }
 
 /* ---- stage 3: within a moment, drop the weak and the repeated, then pick with reasons ---- */
-function pick(mo) {
+function pick(mo, { keepAll = false } = {}) {
   mo.items.forEach((p, idx) => { p._ord = idx });
   const it = mo.items, ms = med(it.map(p => p.sharp)), mc = med(it.map(p => p.colour));
   const skipped = [];
@@ -134,17 +134,26 @@ function pick(mo) {
   for (const p of it) if (p.drop) skipped.push(p);
   const pool = it.filter(p => !p.drop);
   for (const p of pool) p.q = Math.log(1 + p.sharp / (ms || 1)) + .8 * Math.log(1 + p.colour / (mc || 1)) - 1.5 * Math.abs(p.lum - 120) / 255 - p.bright;
-  // spread through the moment: K slices in time order, best of each slice, never a near-copy of an earlier pick
-  const K = Math.min(24, Math.max(Math.min(pool.length, 14), Math.round(pool.length / 6)));   // a reel needs ~14-24
-  const picks = [];
-  for (let k = 0; k < K; k++) {
-    const a = Math.floor(k * pool.length / K), b = Math.floor((k + 1) * pool.length / K);
-    const cand = pool.slice(a, b).filter(p => picks.every(q => ham(p.hash, q.hash) > 10)).sort((x, y) => y.q - x.q);
-    if (!cand.length) continue; const p = cand[0];
-    if (p.colour >= mc * 1.6) p.why.push('vivid colour');
-    if (p.sharp >= ms * 4) p.why.push('crisp detail');
-    if (!p.why.length) p.why.push(`best of ${b - a} from ${fmtD(p.t, { hour: 'numeric', minute: '2-digit', weekday: 'short' })}`);
-    picks.push(p);
+  let picks = [];
+  if (keepAll && pool.length <= 24) {
+    picks = [...pool];
+    picks.forEach(p => {
+      if (p.colour >= mc * 1.6) p.why.push('vivid colour');
+      if (p.sharp >= ms * 4) p.why.push('crisp detail');
+      if (!p.why.length) p.why.push(fmtD(p.t, { hour: 'numeric', minute: '2-digit', weekday: 'short' }));
+    });
+  } else {
+    // spread through the moment: K slices in time order, best of each slice, never a near-copy of an earlier pick
+    const K = Math.min(24, Math.max(Math.min(pool.length, 14), Math.round(pool.length / 6)));   // a reel needs ~14-24
+    for (let k = 0; k < K; k++) {
+      const a = Math.floor(k * pool.length / K), b = Math.floor((k + 1) * pool.length / K);
+      const cand = pool.slice(a, b).filter(p => picks.every(q => ham(p.hash, q.hash) > 10)).sort((x, y) => y.q - x.q);
+      if (!cand.length) continue; const p = cand[0];
+      if (p.colour >= mc * 1.6) p.why.push('vivid colour');
+      if (p.sharp >= ms * 4) p.why.push('crisp detail');
+      if (!p.why.length) p.why.push(`best of ${b - a} from ${fmtD(p.t, { hour: 'numeric', minute: '2-digit', weekday: 'short' })}`);
+      picks.push(p);
+    }
   }
   const byColour = [...picks].sort((x, y) => y.colour - x.colour)[0]; if (byColour) byColour.why.unshift('most colourful of the moment');
   mo.picks = picks; mo.skipped = skipped; mo.quick = picks.map(p => p.name);
@@ -364,7 +373,8 @@ function open(k, opts = {}) {
   }
   const by = {}; m.skipped.forEach(p => (by[p.drop] = by[p.drop] || []).push(p));
   const sk = document.createElement('details'); sk.className = 'mskip';
-  if (wasSkipOpen) sk.open = true;
+  const hasBurst = m.skipped.some(p => p.drop === 'burst duplicate');
+  if (wasSkipOpen || (opts.keepSkipOpen == null && hasBurst)) sk.open = true;
   const sum = document.createElement('summary'); sum.textContent = `Skipped ${m.skipped.length}: ` + Object.entries(by).map(([r, a]) => `${a.length} ${r}`).join(', ');
   sk.append(sum);
   for (const [r, a] of Object.entries(by)) {
@@ -408,6 +418,10 @@ async function story(m, opts = {}) {
   if (m.picks.length < 4) {   // never stop at too few: take the set's usable photos, spread through it (up to 24)
     const use = m.items.filter(p => !['too dark', 'blown out', 'blurry'].includes(p.drop)), from = use.length >= 4 ? use : m.items;
     m.picks = from.length <= 24 ? from : Array.from({ length: 24 }, (_, k) => from[Math.floor(k * from.length / 24)]);
+    const picked = new Set(m.picks);
+    m.skipped = (m.skipped || []).filter(p => !picked.has(p));
+    const idx = MOMENTS.indexOf(m);
+    if (idx >= 0 && OPEN === idx) { open(idx); updateMomentCard(idx) }
   }
   const needDecode = m.picks.some(p => !DECODED.has(p.i));
   if (!opts.syncOnly && needDecode) {
@@ -447,16 +461,19 @@ async function run(fileList) {
     AS.status(heic ? `These are HEIC photos (${heic}), which this browser cannot open on Windows. On an iPhone, set Settings › Camera › Formats › Most Compatible, or share them as JPEG, then choose them again.`
       : 'None of these files open here as photos (JPEG, PNG or WebP).', true); return -1;
   }
-  if (usable.length <= 30) {   // a small folder: no moments to choose between, use them all, in time order
-    const ph = usable.sort((a, b) => a.t - b.t); ph.forEach((p, i) => p._ord = i);
-    await story({ title: '', picks: ph, items: ph, skipped: [], start: ph[0].t, kind: 'all' }); return -1;
+  if (usable.length <= 30) {
+    if (usable.length < 4) { AS.status('Need at least 4 usable photos in that folder (JPEG, PNG or WebP).', true); return -1 }
+    const ph = usable.sort((a, b) => a.t - b.t);
+    const allMo = make('all', ph, { start: ph[0].t, end: ph[ph.length - 1].t }, null);
+    allMo.title = `All ${ph.length} photos`;
+    MOMENTS = [pick(allMo, { keepAll: true })];
+  } else {
+    MOMENTS = moments(LIB).map(m => pick(m));
   }
-  MOMENTS = moments(LIB).map(pick);
-  if (MOMENTS.length === 1 && MOMENTS[0].kind === 'all') { await story(MOMENTS[0]); return -1 }   // nothing to choose between
   const t2 = performance.now();
   const sk = {}; LIB.forEach(p => { if (p.skip) sk[p.skip] = (sk[p.skip] || 0) + 1 });
   const stats = `${FILES.length.toLocaleString()} files scanned in ${((t1 - t0) / 1000).toFixed(1)} s, grouped in ${Math.round(t2 - t1)} ms. ` +
-    `${MOMENTS.length} moments. Set aside: ${Object.entries(sk).map(([k, v]) => `${v} ${k}`).join(', ') || 'nothing'}.`;
+    `${MOMENTS.length} moment${MOMENTS.length === 1 ? '' : 's'}. Set aside: ${Object.entries(sk).map(([k, v]) => `${v} ${k}`).join(', ') || 'nothing'}.`;
   STATS = stats; OPEN = 0; render(stats); if (MOMENTS.length) open(0);
   // straight in with the best set; the others wait below the reel
   window.__scan = { LIB, MOMENTS, ms: { scan: t1 - t0, group: t2 - t1 } };   // for tests

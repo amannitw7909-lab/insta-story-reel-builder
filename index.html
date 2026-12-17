@@ -275,6 +275,7 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
         <div class="moods" id="vaudio" role="group" aria-label="Video clip sound" hidden><span class="ml">Clip sound</span></div>
       </div>
       <p id="reelstat" class="rs" aria-live="polite"></p>
+      <section id="moments" hidden></section>
       <div id="how">
       <h2>Change the words</h2>
       <div class="modes" role="radiogroup" aria-label="How to make it">
@@ -305,7 +306,6 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
         </details>
       </div>
       </div>
-      <section id="moments" hidden></section>
       <details class="why" id="why" hidden><summary>Why each slide looks the way it does</summary>
         <div class="note" aria-live="polite">
           <h2 id="nn">Slide 1</h2>
@@ -1259,7 +1259,7 @@ async function direct(list){
 }
 async function pickFiles(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(reeling)reeling.abort();busyOn(`Opening ${fs.length} files…`);await paint();
   try{const hasV=fs.some(isVidFile);
-    if(hasV||fs.length<=30||!window.ASScan){await direct(fs);return}
+    if(hasV||fs.length<6||!window.ASScan){await direct(fs);return}
     let n=0;try{n=await ASScan.run(fs)}catch(_){}if(!n){status('These photos carry no dates to sort them by, so the reel uses the first 30.');await direct(fs);return}
     busyOff();window.scrollTo({top:0,behavior:'smooth'})}
   catch(_){status('Could not open those files here.',true)}finally{busyOff();if(STAGE!=='made')peek(null)}}
