@@ -140,8 +140,8 @@ button:focus-visible{outline:3px solid #ee2a7b;outline-offset:2px}button:disable
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .acts button{display:inline-flex;align-items:center;gap:6px}
 .moods{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;color:var(--mute);margin:12px 0 0}.moods button{min-height:34px;padding:0 13px;font-size:13.5px}.moods button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.music{margin-top:12px;display:grid;gap:6px}.music .moods{margin:0}.ml{display:inline-block;width:52px;font-weight:600;color:var(--mute)}
-.music .tracks{margin:-2px 0 4px 26px;padding:6px 0 6px 12px;border-left:2px solid #ee2a7b55}.tracks .ml{width:auto;margin-right:6px;font-weight:500}.tracks button{font-weight:500;min-height:30px!important;font-size:13px!important}.tracks button[aria-pressed=true]{background:#ee2a7b;border-color:#ee2a7b;color:#fff}
+.music{margin-top:12px;display:grid;gap:6px}.music .moods{margin:0}.ml{display:inline-block;min-width:68px;font-weight:600;color:var(--mute)}
+.music .tracks{margin:-2px 0 4px 26px;padding:6px 0 6px 12px;border-left:2px solid #ee2a7b55}.tracks .ml{min-width:0;width:auto;margin-right:6px;font-weight:500}.tracks button{font-weight:500;min-height:30px!important;font-size:13px!important}.tracks button[aria-pressed=true]{background:#ee2a7b;border-color:#ee2a7b;color:#fff}
 .rs{min-height:1.4em;font-size:13.5px;color:var(--mute);margin:8px 0 0}.rs.err{color:#e5484d}.rs:empty{display:none}
 .why{margin-top:16px}.why>summary{cursor:pointer;font-weight:600;font-size:14px}
 .note{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
@@ -152,6 +152,39 @@ button:focus-visible{outline:3px solid #ee2a7b;outline-offset:2px}button:disable
 .api .row2{display:flex;gap:8px;margin-top:12px}.api p{margin:8px 0 0;color:var(--mute)}.api code{font-size:12.5px}
 .act{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;border-radius:14px;padding:9px 14px;min-height:56px;height:auto;text-decoration:none;color:var(--ink)}
 a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px Inter,sans-serif}.act small{font:400 12.5px/1.35 Inter,sans-serif;color:var(--mute)}.act.go small{color:#ffffffd9}
+.wmodes{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:999px;width:fit-content;max-width:100%;overflow-x:auto}
+.wmodes button{border:0;min-height:36px;padding:0 14px;font-size:13.5px;background:none;white-space:nowrap}.wmodes button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.trayhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.trayhd b{color:var(--ink);font-size:13px}.trayhd .tacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.trayhd button{min-height:28px;padding:0 10px;font-size:12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin-top:8px}
+.pitem{position:relative;border-radius:9px;overflow:hidden;background:#0002;aspect-ratio:1;cursor:grab;border:1px solid var(--line);transition:box-shadow .15s}
+.pitem.dragging{opacity:.92;scale:1.05;z-index:20;box-shadow:0 12px 28px #0006;cursor:grabbing;pointer-events:none}
+.pitem.grabbed{outline:3px solid #ee2a7b;outline-offset:1px}
+.pitem img,.pitem canvas{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pord{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:700 10.5px Inter;padding:1px 5px;border-radius:5px;pointer-events:none}
+.pvid{position:absolute;right:4px;bottom:4px;background:#ee2a7b;color:#fff;font:700 10px Inter;padding:1px 5px;border-radius:5px;cursor:pointer;border:0;min-height:0}
+.pdrag,.prem{position:absolute;top:3px;width:22px;height:22px;min-height:0;padding:0;border-radius:6px;border:0;background:#000a;color:#fff;font-size:12px;line-height:1;display:grid;place-items:center;opacity:.85}
+.pdrag{left:3px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;font-size:11px;letter-spacing:-1px}
+.prem{right:3px;font-size:14px}.prem:hover,.pdrag:hover{background:#ee2a7b;opacity:1}.prem:disabled{opacity:.25;cursor:not-allowed}
+.pitem.sel{outline:2px solid #ee2a7b;outline-offset:1px}
+.ptrim{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;display:grid;gap:6px}
+.ptrim .prow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ptrim input[type=range]{flex:1;accent-color:#ee2a7b;min-width:110px}
+.prems{margin-top:8px;font-size:12.5px;color:var(--mute)}.prems summary{cursor:pointer}.prems .pgrid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}
+.padd{position:absolute;inset:auto 3px 3px 3px;min-height:22px;padding:0 4px;border-radius:6px;border:0;background:#ee2a7be6;color:#fff;font:700 11px Inter}
+.mitem{position:relative;margin:0;overflow:hidden;border-radius:8px;background:var(--bg);padding:4px;border:1px solid var(--line)}
+.mitem.dragging{opacity:.92;scale:1.04;z-index:20;box-shadow:0 12px 28px #0006;pointer-events:none}
+.mitem.grabbed{outline:3px solid #ee2a7b}
+.mthumb{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#0002}
+.mord{position:absolute;left:4px;bottom:4px;background:#000b;color:#fff;font:700 11px Inter;padding:1px 6px;border-radius:5px;pointer-events:none}
+.mdrag,.mrem{position:absolute;top:4px;width:24px;height:24px;min-height:0;padding:0;border-radius:6px;border:0;background:#000b;color:#fff;display:grid;place-items:center}
+.mdrag{left:4px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;font-size:12px}
+.mrem{right:4px;font-size:15px}.mrem:hover,.mdrag:hover{background:#ee2a7b}.mrem:disabled{opacity:.25;cursor:not-allowed}
+.mitem-skip .mthumb{aspect-ratio:1;position:relative;border-radius:6px;overflow:hidden}.madd{position:absolute;inset:auto 3px 3px 3px;min-height:22px;padding:0 4px;border-radius:6px;border:0;background:#ee2a7be6;color:#fff;font:700 11px Inter}
+.mhint{font-size:12.5px;color:var(--mute);margin:0 0 8px}.mreset{min-height:34px!important;padding:0 12px!important;font-size:12.5px!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stpls{margin-top:12px}
+@media(prefers-reduced-motion:reduce){.pitem,.mitem{transition:none!important}}
 /* scan */
 .back{margin:0 0 12px}.mlook{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.mlook small{flex:1 1 260px;font-size:12.5px;color:var(--mute);line-height:1.4}.mlook button{min-height:38px;font-size:14px}
 /* footer */
@@ -165,9 +198,15 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
 <div class="wrap" data-stage="start">
   <header class="head">
     <p class="brand"><i></i>Archive Stories</p>
-    <h1>Your photos, made into a reel</h1>
-    <p class="lede">Choose photos from a trip or an event. You get back a reel with music and a story to post, made from your real photos, ready in seconds.</p>
+    <div class="wmodes" id="wmodes" role="tablist" aria-label="Creation mode">
+      <button type="button" role="tab" id="wm-photos" data-wm="photos" aria-selected="true">Photos</button>
+      <button type="button" role="tab" id="wm-mixed" data-wm="mixed" aria-selected="false">Photos + Videos</button>
+      <button type="button" role="tab" id="wm-videos" data-wm="videos" aria-selected="false">Videos only</button>
+    </div>
+    <h1 id="hero-t">Your photos, made into a reel</h1>
+    <p class="lede" id="hero-l">Choose photos from a trip or an event. You get back a reel with music and a story to post, made from your real photos, ready in seconds.</p>
     <div id="status" role="status"></div>
+    <p id="sort-status" role="status" class="sr"></p>
   </header>
   <div class="player">
     <div class="tabs" id="tabs" role="tablist" aria-label="What to show" hidden><button type="button" role="tab" id="t-story" aria-selected="true">Story slides</button><button type="button" role="tab" id="t-reel" aria-selected="false">🎵 Reel with music</button></div>
@@ -190,16 +229,16 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
     <p class="tip" id="tip">Tap the right side of the story to go forward, the left side to go back. Hold to pause.</p>
   </div>
   <main class="main">
-    <section id="start" aria-label="Choose photos">
-      <div class="choose"><label class="bigup">Choose photos<input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-        <label class="folder">or pick a whole folder<input id="folder" type="file" webkitdirectory multiple></label></div>
-      <p class="hint">About 20 photos make one reel. Choose hundreds and it finds the best moments first.</p>
+    <section id="start" aria-label="Choose media">
+      <div class="choose"><label class="bigup"><span id="start-btn">Choose photos</span><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label class="folder" id="start-folder">or pick a whole folder<input id="folder" type="file" webkitdirectory multiple></label></div>
+      <p class="hint" id="start-hint">About 20 photos make one reel. Choose hundreds and it finds the best moments first.</p>
       <ul class="promise">
         <li><span><b>Nothing is uploaded.</b> Your photos are read and edited on this device.</span></li>
         <li><span><b>No AI looks at your photos.</b> The picks, edits and order come from their dates, light and colour.</span></li>
         <li><span><b>Real photos only.</b> Nothing is generated, and the music is written right here, so it is yours to post.</span></li>
       </ul>
-      <p class="samples">No photos handy? Try it with example photos: <span class="samp" role="group" aria-label="Example photos"><button type="button" data-a="jaisalmer">Jaisalmer</button><button type="button" data-a="apollo">Apollo 11</button><button type="button" data-a="kodak">Kodak film</button></span></p>
+      <p class="samples" id="start-samples">No photos handy? Try it with example photos: <span class="samp" role="group" aria-label="Example photos"><button type="button" data-a="jaisalmer">Jaisalmer</button><button type="button" data-a="apollo">Apollo 11</button><button type="button" data-a="kodak">Kodak film</button></span></p>
     </section>
     <section id="scanbox" hidden aria-label="Moments in your folder">
       <p class="back"><label class="relabel">← Choose other photos<input id="files3" type="file" accept="image/jpeg,image/png,image/webp" multiple></label> <label class="folder">or another folder<input id="folder3" type="file" webkitdirectory multiple></label></p>
@@ -207,7 +246,14 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
     <section id="mine" hidden aria-labelledby="have-t">
       <div class="card">
         <div class="have"><div class="thumbs" id="thumbs"></div><div class="what"><b id="have-t">Your photos</b><small id="have-s"></small></div>
-          <div class="chg"><label class="relabel"><span id="change-l">Choose other photos</span><input id="files2" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><label class="folder">or a folder<input id="folder2" type="file" webkitdirectory multiple></label></div></div>
+          <div class="chg"><label class="relabel"><span id="change-l">Choose other photos</span><input id="files2" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><label class="folder" id="folder2-wrap">or a folder<input id="folder2" type="file" webkitdirectory multiple></label></div></div>
+        <div id="traywrap">
+          <div class="trayhd"><span><b id="tray-cnt">Selected</b> · drag left/right/up/down to reorder, or × to remove</span>
+            <span class="tacts"><label class="relabel" style="min-height:28px;padding:0 10px;font-size:12px">+ Add<input id="files-add" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple></label><button type="button" id="tray-burst" hidden>Add from burst duplicates</button><button type="button" id="tray-reset" hidden>Reset to date order</button></span></div>
+          <div class="pgrid" id="tray"></div>
+          <div class="ptrim" id="ptrim" hidden></div>
+          <details class="prems" id="prems" hidden><summary id="prems-sum">Removed (0)</summary><div class="pgrid" id="rems"></div></details>
+        </div>
         <label class="name" for="place">Call it <i>(optional: it becomes the title)</i></label>
         <input id="place" type="text" maxlength="40" placeholder="e.g. Goa, Diwali 2024, Mira's wedding" autocomplete="off">
       </div>
@@ -218,11 +264,15 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
         <button type="button" id="share" hidden>Save pictures</button>
         <button type="button" id="video" hidden>Save video</button>
       </div>
+      <div class="moods stpls" id="stpls" role="group" aria-label="Story template"><span class="ml">Template</span></div>
       <div class="music" id="music">
+        <div class="moods" id="durs" role="group" aria-label="Reel duration"><span class="ml">Length</span></div>
+        <div class="moods" id="rtpls" role="group" aria-label="Reel template"><span class="ml">Template</span></div>
         <div class="moods" id="tales" role="group" aria-label="The story the captions tell"><span class="ml">Story</span></div>
         <div class="moods" id="moods" role="group" aria-label="Kind of music"><span class="ml">Music</span><button type="button" data-m="" aria-pressed="true">Auto</button></div>
         <div class="moods tracks" id="tracks" role="group" aria-label="Song, in the music chosen above"><span class="ml">↳ Song</span></div>
         <div class="moods" id="cuts" role="group" aria-label="How fast the photos change"><span class="ml">Pace</span></div>
+        <div class="moods" id="vaudio" role="group" aria-label="Video clip sound" hidden><span class="ml">Clip sound</span></div>
       </div>
       <p id="reelstat" class="rs" aria-live="polite"></p>
       <div id="how">
@@ -291,7 +341,9 @@ a.act{border:1px solid var(--line);background:var(--card)}.act b{font:600 15px I
 const $=s=>document.querySelector(s);
 /* where the page runs: GitHub Pages (or a local server) versus the claude.ai artifact viewer. Decided by the address, because claude.ai may
    attach window.claude after this script starts. cap(name) waits for claude.use to exist, then asks for the capability (null if unavailable). */
-const ON_CLAUDE=typeof claude!=='undefined'||!(/\.github\.io$/.test(location.hostname)||['localhost','127.0.0.1',''].includes(location.hostname));
+const HOST=location.hostname.replace(/^\[|\]$/g,'');
+const LOCAL_OR_PAGES=/^(localhost|.*\.localhost|0\.0\.0\.0|::1|::|127\..*|10\..*|192\.168\..*|172\.(1[6-9]|2\d|3[01])\..*|.*\.local|.*\.github\.io)?$/i.test(HOST);
+const ON_CLAUDE=typeof claude!=='undefined'||!LOCAL_OR_PAGES;
 const cap=async n=>{if(!ON_CLAUDE)return null;for(let i=0;i<50;i++){try{return await claude.use(n)}catch(e){if(!(e instanceof ReferenceError))return null}await new Promise(r=>setTimeout(r,200))}return null};
 window.AS_ON_CLAUDE=ON_CLAUDE;
 /* PURE (the claude.ai version): the photos are never edited. The reel only crops them (a 9:16 frame moving over each one) and
@@ -310,6 +362,7 @@ if(PURE){const q=s=>document.querySelector(s);
   q('.mode[data-mode=ai] small').textContent='Claude picks the photos, their order and their crops, and writes the music.';
   q('#p-ai p').innerHTML='<b>Sends one small contact sheet</b> of these photos (numbered thumbnails, about 1200 px wide) to Claude, under your Claude account. Claude picks the photos, their order and how each one is cropped, and writes the tune. Your photos are never edited and nothing is written over them.';
   q('#reelai small').textContent='Sends the contact sheet, then plays the reel';
+  q('#wmodes').hidden=true;q('#stpls').hidden=true;q('#traywrap').hidden=true;
   q('.foot p').innerHTML='<b>How it works.</b> The page reads your photos on this device and moves a 9:16 frame over each one, on the beat. The photos are never edited and nothing is written over them. With ✨, Claude sees one small contact sheet, picks the photos, their order and their crops, and writes the tune; the music is synthesised in this browser. Without it, the order comes from the photos’ dates and the crops from their light and colour.'}
 /* sample archives: Jaisalmer (Wikimedia Commons, credited) is the default; the Kodak film scans are the original set.
    masked: photos with a hand-checked sky mask (title behind the scene) and where to centre the 9:16 crop */
@@ -318,10 +371,10 @@ const ARCH={
  apollo:{place:'Apollo 11',subject:'Apollo 11',occasion:'On this day',dir:'img/apollo11/',mask:'mask/apollo11/',n:20,masked:{},saved:'saved-apollo',credits:'img/apollo11/credits.json',
   cover:4,focus:{1:[.5,.45],2:[.22,.4],3:[.5,.5],4:[.45,.4],5:[.45,.5],6:[.55,.5],7:[.6,.5],8:[.36,.5],9:[.8,.35],10:[.45,.5],11:[.55,.35],12:[.7,.6],13:[.5,.45],14:[.5,.5],15:[.55,.45],16:[.5,.35],17:[.33,.5],18:[.58,.45],19:[.5,.45],20:[.5,.5]}},
  kodak:{place:'Summer',dir:'img/',mask:'mask/',n:24,masked:{3:.3,6:.4,12:.55,20:.04,21:.42,22:.36},saved:'saved'}};
-let A='jaisalmer',N=24,IMG=[],MASK={},MASKED={},MINE=false,CREDITS=[],META=[],FOCUS={};   // META[n-1]: what is known about photo n (year)
+let A='jaisalmer',N=24,IMG=[],MASK={},MASKED={},MINE=false,CREDITS=[],META=[],FOCUS={},MEDIA=[],REMOVED=[],CUSTOM_ORDER=false,ORIG_MEDIA=null,WMODE='photos',STORY_TPL='classic',SEL_VID=null;   // META[n-1]: what is known about photo n (year)
 const yearOf=n=>META[n-1]&&META[n-1].year||null,timeOf=n=>META[n-1]&&META[n-1].t||null,labelOf=n=>META[n-1]&&META[n-1].label||(yearOf(n)?String(yearOf(n)):'');
 /* dates: a label per photo, the year when the archive spans years, else the day ('Jul 20') */
-function setMeta(list){META=list.map(m=>({year:m.year||null,t:m.t||null,day:m.day||null,hour:m.hour??null}));const ys=new Set(META.map(m=>m.year).filter(Boolean));
+function setMeta(list){META=list.map(m=>({year:m.year||null,t:m.t||null,day:m.day||null,hour:m.hour??null,scanId:m.scanId??null}));const ys=new Set(META.map(m=>m.year).filter(Boolean));
   META.forEach(m=>{const d=m.day?Date.parse(m.day+'T12:00Z'):m.t;m.label=d&&ys.size<2?new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).replace(/(\d+) (\w+)/,'$2 $1'):(m.year?String(m.year):'')})}
 const SW=720,SH=1280,DUR=5500;
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -593,9 +646,19 @@ Object.assign(L,{
  /* one big number the archive itself proves (years covered, photos), never an invented statistic */
  number(s){const n=s.photos[0],c=mkL(SW,SH),x=c.getContext('2d');if(n){x.drawImage(shot(n,SW,SH,'mono'),0,0,SW,SH);x.fillStyle='rgba(10,8,7,.64)';x.fillRect(0,0,SW,SH)}else{x.fillStyle='#0f0d0b';x.fillRect(0,0,SW,SH)}
    const w=String(s.word||'');x.fillStyle='#fff';x.textAlign='center';const fs=fit(x,w,SW*.86,460);x.fillText(w,SW/2,SH/2+fs*.32);
-   if(s.caption){x.font='600 34px Inter';x.fillStyle='#ee7aa8';fit(x,s.caption,SW*.9,34,'Inter',20);x.font=x.font.replace('600 ','600 ');x.fillText(s.caption,SW/2,SH/2+fs*.32+70)}return {cv:[c],kb:true}}
+   if(s.caption){x.font='600 34px Inter';x.fillStyle='#ee7aa8';fit(x,s.caption,SW*.9,34,'Inter',20);x.font=x.font.replace('600 ','600 ');x.fillText(s.caption,SW/2,SH/2+fs*.32+70)}return {cv:[c],kb:true}},
+ gallery(s){const n=s.photos[0],dark=stats(n).mean<105,bg=dark?'#11100f':'#f5f2ec',fg=dark?'#f3eee6':'#1a1714',sub=dark?'#a99f93':'#6d6258';
+   const c=mkL(SW,SH),x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,SW,SH);
+   const fw=616,fh=770,fx=(SW-fw)/2,fy=SAFE_T+68,p=shot(n,fw,fh,s.edit,MASKED[n]);
+   x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=28;x.shadowOffsetY=10;x.fillStyle=dark?'#262321':'#e3ddd2';x.fillRect(fx-2,fy-2,fw+4,fh+4);x.restore();
+   x.drawImage(p,fx,fy,fw,fh);
+   const w=(s.word||'').toUpperCase();if(w){x.fillStyle=fg;x.textAlign='center';fit(x,w,fw,44,'Inter',24);x.fillText(w,SW/2,SAFE_T+36)}
+   const cols=palette5(p),r=12,gap=16,sx0=SW/2-(cols.length-1)*(2*r+gap)/2,sy=fy+fh+44;
+   cols.forEach((q,i)=>{x.fillStyle=`rgb(${q.map(Math.round)})`;x.beginPath();x.arc(sx0+i*(2*r+gap),sy,r,0,7);x.fill()});
+   const foot=s.caption||labelOf(n)||`Frame #${n}`;x.fillStyle=sub;x.textAlign='center';fit(x,foot,fw,24,'Inter',16);x.fillText(foot,SW/2,sy+42);
+   return {cv:[c]}}
 });
-const LIMIT={depth:1,beforeafter:1,polaroids:3,grid4:4,stack2:2,mosaic:1,pan:1,filmstrip:4,palette:1,split:2,detail:1,postcard:2,huestrip:0,cover:1,years:4,number:1};
+const LIMIT={depth:1,beforeafter:1,polaroids:3,grid4:4,stack2:2,mosaic:1,pan:1,filmstrip:4,palette:1,split:2,detail:1,postcard:2,huestrip:0,cover:1,years:4,number:1,gallery:1};
 let TILE=[];
 
 /* ---- player ---- */
@@ -693,10 +756,14 @@ $('#video').addEventListener('click',async()=>{if(!story||recording)return;const
   status(`Saved ${file.name} (${mb} MB).`)});
 function credits(){const d=$('#cred'),l=$('#credl');l.innerHTML='';d.hidden=MINE||!CREDITS.length;if(d.hidden)return;
   CREDITS.forEach((c,i)=>{const li=document.createElement('li'),a=document.createElement('a');a.href=c.source;a.textContent=c.licence;a.rel='noopener';li.append(`#${i+1} ${c.author}, `,a);l.append(li)})}
-async function loadArchive(key){const a=ARCH[key];A=key;N=a.n;MINE=false;MASK={};MASKED={...a.masked};
+async function loadArchive(key){const a=ARCH[key];A=key;N=a.n;MINE=false;CUSTOM_ORDER=false;REMOVED=[];SEL_VID=null;MASK={};MASKED={...a.masked};
   IMG=await Promise.all(Array.from({length:N},(_,i)=>load(`${a.dir}p${String(i+1).padStart(2,'0')}.jpg`)));
   await Promise.all(Object.keys(MASKED).map(async n=>{try{MASK[n]=await load(`${a.mask}p${String(n).padStart(2,'0')}.png`)}catch(_){}}));
-  CREDITS=[];if(a.credits){try{CREDITS=await (await fetch(a.credits)).json()}catch(_){}}setMeta(CREDITS.map(c=>({year:c.year||null,t:c.date&&/^\d{4}-\d\d-\d\d/.test(c.date)?Date.parse(c.date):null})));FOCUS=a.focus||{};
+  CREDITS=[];if(a.credits){try{CREDITS=await (await fetch(a.credits)).json()}catch(_){}}
+  const ml=CREDITS.map(c=>({year:c.year||null,t:c.date&&/^\d{4}-\d\d-\d\d/.test(c.date)?Date.parse(c.date):null}));
+  setMeta(ml);FOCUS=a.focus||{};
+  MEDIA=IMG.map((im,i)=>({id:'arch-'+key+'-'+i,kind:'photo',img:im,meta:ml[i]||{},credit:CREDITS[i]||null,mask:MASK[i+1]||null,masked:MASKED[i+1],focus:FOCUS[i+1]||null,origOrd:i}));
+  ORIG_MEDIA=[...MEDIA];
   tiles();build(JSON.parse(document.getElementById(a.saved).textContent));credits();if(typeof resetReel==='function')resetReel();
 }
 /* an example set goes through the same steps as your own photos */
@@ -728,41 +795,139 @@ function occasionPlan(o){
   sl.push({layout:'mosaic',photos:[coverP],word:`${all.length} PHOTOS`,caption:`${range}, built from all of them`,note:'The cover photo rebuilt from tiles of every photo in the archive.'});
   sl.push({layout:'end',photos:[],note:'Closing card: a filmstrip of the frames the story used.'});
   return {title:(occ&&who?`${occ}: ${o.subject||who}`:($('#place').value.trim()||o.title||(MINE?range:'The archive'))).slice(0,30),slides:sl}}
+const STORY_TPLS={
+  classic:{name:'Mixed classic',desc:'Varied mix across all 17 slide layouts'},
+  analog:{name:'Analog journal',desc:'Cover, filmstrip, polaroids, postcard and edit wipe'},
+  editorial:{name:'Editorial magazine',desc:'Cover, diagonal split, detail, colour palette and stack'},
+  recap:{name:'Day / Trip recap',desc:'Chronological milestones, timeline, stat and mosaic'},
+  gallery:{name:'Minimal gallery',desc:'Clean 4:5 museum mats with extracted colour dots'}
+};
 function autoPlan(o={}){
-  if(!(!MINE&&ARCH[A].timeline===false)){const ts=IMG.map((_,i)=>timeOf(i+1)||(yearOf(i+1)?Date.UTC(yearOf(i+1),6,1):0)).filter(Boolean),ls=new Set(IMG.map((_,i)=>labelOf(i+1)).filter(Boolean));
+  const tpl=o.template||STORY_TPL||'classic',keep=!!(o.customOrder||CUSTOM_ORDER);
+  if(tpl==='classic'&&!keep&&!(!MINE&&ARCH[A].timeline===false)){const ts=IMG.map((_,i)=>timeOf(i+1)||(yearOf(i+1)?Date.UTC(yearOf(i+1),6,1):0)).filter(Boolean),ls=new Set(IMG.map((_,i)=>labelOf(i+1)).filter(Boolean));
    if(ts.length>=IMG.length*.6&&ls.size>=3&&Math.max(...ts)-Math.min(...ts)>=2*864e5)return occasionPlan(o)}
   const all=IMG.map((_,i)=>i+1),R=Math.random,shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},one=a=>a[Math.floor(R()*a.length)];
   const st=n=>stats(n),asp=n=>IMG[n-1].width/IMG[n-1].height,used=new Set(),fresh=l=>l.filter(n=>!used.has(n));
-  const take=(c,pref=[])=>{const out=[];for(const n of [...fresh(pref),...shuffle(fresh(all)),...shuffle([...all])])if(out.length<c&&!out.includes(n))out.push(n);out.forEach(n=>used.add(n));return out};
+  let seq=0;const nextSeq=c=>Array.from({length:c},()=>all[(seq++)%all.length]);
+  const take=(c,pref=[])=>{if(keep)return nextSeq(c);const out=[];for(const n of [...fresh(pref),...shuffle(fresh(all)),...shuffle([...all])])if(out.length<c&&!out.includes(n))out.push(n);out.forEach(n=>used.add(n));return out};
   const place=($('#place').value.trim()||o.word||'The trip').toUpperCase().slice(0,12),dep=MINE?[]:Object.keys(MASK).map(Number),sl=[];
-  if(dep.length||R()<.5){const op=dep.length?one(dep):[...all].sort((a,b)=>asp(b)-asp(a))[0];sl.push({layout:'depth',photos:take(1,[op]),edit:'auto',word:place,note:'Opening frame with the place name across the top.'})}
-  else sl.push({layout:'cover',photos:take(1,[[...all].sort((a,b)=>st(b).sat-st(a).sat)[0]]),edit:'auto',word:place,caption:one(['the light / the people / the road home','golden hours / what we ate / one more photo','every colour / every corner / no filter needed']),note:'Opens like a magazine cover, the place as the masthead.'});
+  const title=($('#place').value.trim()||o.title||'My archive').slice(0,24);
+  if(tpl==='gallery'){
+    const cap=(N<=8?N:Math.min(8,N));
+    for(let i=0;i<cap;i++){const p=keep?nextSeq(1):[all[Math.round(i*(all.length-1)/Math.max(1,cap-1))]];
+      sl.push({layout:'gallery',photos:p,edit:'auto',word:i===0?place:'',caption:labelOf(p[0])||`${i+1} of ${N}`,note:'Clean 4:5 gallery mat with extracted colour palette.'})}
+    sl.push({layout:'end',photos:[],note:'Closing card: a filmstrip of the frames the story used.'});
+    return {title,slides:sl}}
+  if(tpl==='analog'){
+    sl.push({layout:'cover',photos:take(1,[all[0]]),edit:'warm',word:place,caption:'shot on film / real moments / no AI',note:'Magazine masthead opening.'});
+    if(N>=4)sl.push({layout:'filmstrip',photos:take(4),edit:'faded',word:'SELECTS',caption:'this one',note:'Contact sheet filmstrip with the keeper circled.'});
+    if(N>=3)sl.push({layout:'polaroids',photos:take(3),edit:'warm',word:'KEPT',caption:'little things we kept',note:'Three polaroids on textured paper.'});
+    if(N>=2)sl.push({layout:'postcard',photos:take(2),edit:'faded',word:place,caption:'wish you were here',note:'Postcard and cut stamp.'});
+    sl.push({layout:'beforeafter',photos:take(1),edit:'warm',note:'Original wiping into the warm grade.'});
+    sl.push({layout:'end',photos:[],note:'Closing card: a filmstrip of the frames the story used.'});
+    return {title,slides:sl}}
+  if(tpl==='editorial'){
+    sl.push({layout:'cover',photos:take(1,[all[0]]),edit:'auto',word:place,caption:'light / shadow / detail',note:'Editorial cover opener.'});
+    if(N>=2)sl.push({layout:'split',photos:take(2),edit:'auto',word:'CONTRAST',caption:'first / next',note:'Two frames across one diagonal.'});
+    sl.push({layout:'detail',photos:take(1,[keep?all[seq%N]:[...all].sort((a,b)=>st(b).std-st(a).std)[0]]),edit:'auto',word:'DETAILS',caption:'',note:'Magnifier on fine detail.'});
+    sl.push({layout:'palette',photos:take(1,[keep?all[seq%N]:[...all].sort((a,b)=>st(b).sat-st(a).sat)[0]]),edit:'auto',word:'PALETTE',caption:'five colours from the frame',note:'Dominant colour swatches.'});
+    if(N>=2)sl.push({layout:'stack2',photos:take(2),edit:'auto',word:'MOMENTS',caption:'',note:'Two frames stacked vertically.'});
+    sl.push({layout:'end',photos:[],note:'Closing card: a filmstrip of the frames the story used.'});
+    return {title,slides:sl}}
+  if(tpl==='recap'){
+    const ord=keep?all:[...all].sort((a,b)=>(timeOf(a)||a)-(timeOf(b)||b));
+    sl.push({layout:'cover',photos:take(1,[ord[0]]),edit:'auto',word:place,caption:`${N} frames / in order`,note:'Chronological recap opener.'});
+    const tl=[0,1,2,3].map(i=>ord[Math.min(ord.length-1,Math.round(i*(ord.length-1)/3))]);
+    if(N>=3)sl.push({layout:'years',photos:keep?nextSeq(Math.min(4,N)):tl.slice(0,Math.min(4,N)),edit:'auto',word:'TIMELINE',note:'Key frames in order.'});
+    if(N>=4)sl.push({layout:'grid4',photos:take(4),edit:'auto',word:'HIGHLIGHTS',caption:'four frames, one grade',note:'Four frames tied under one grade.'});
+    sl.push({layout:'number',photos:take(1),edit:'mono',word:String(N),caption:'frames in this recap',note:'Total frames in this recap.'});
+    const pop=keep?all[all.length-1]:[...all].sort((a,b)=>st(b).sat-st(a).sat)[0];
+    sl.push(N>=10?{layout:'huestrip',photos:[],edit:'',word:`${N} COLOURS`,caption:'every frame as one stripe',note:'Sorted colour spectrum.'}:{layout:'mosaic',photos:[pop],word:`${N} PHOTOS`,caption:'built from all of them',note:'Photo mosaic payoff.'});
+    sl.push({layout:'end',photos:[],note:'Closing card: a filmstrip of the frames the story used.'});
+    return {title,slides:sl}}
+  if(!keep&&(dep.length||R()<.5)){const op=dep.length?one(dep):[...all].sort((a,b)=>asp(b)-asp(a))[0];sl.push({layout:'depth',photos:take(1,[op]),edit:'auto',word:place,note:'Opening frame with the place name across the top.'})}
+  else sl.push({layout:'cover',photos:take(1,[keep?all[0]:[...all].sort((a,b)=>st(b).sat-st(a).sat)[0]]),edit:'auto',word:place,caption:one(['the light / the people / the road home','golden hours / what we ate / one more photo','every colour / every corner / no filter needed']),note:'Opens like a magazine cover, the place as the masthead.'});
   const C={
    pan:()=>{const w=fresh(all).filter(n=>asp(n)>1.55).sort((a,b)=>asp(b)-asp(a));return w.length?{layout:'pan',photos:take(1,w),edit:'auto',word:one(['THE VIEW','WIDE','HORIZON']),caption:'',note:'The widest photo, panned slowly so none of it is cropped away.'}:null},
    polaroids:()=>({layout:'polaroids',photos:take(3),edit:'auto',word:one(['MOMENTS','KEPT','LITTLE THINGS']),caption:one(['little things we kept','the in-between bits','small stuff, big day']),note:'Three photos as a polaroid spread on paper.'}),
    grid4:()=>({layout:'grid4',photos:take(4),edit:'auto',word:one(['DAYS','SCENES','AROUND']),caption:'four frames, one grade',note:'Four photos tied together by one shared grade.'}),
    filmstrip:()=>({layout:'filmstrip',photos:take(4),edit:'auto',word:one(['SELECTS','THE PICK']),caption:'this one',note:'A strip from the contact sheet, the keeper circled in grease pencil.'}),
-   palette:()=>{const p=fresh(all).sort((a,b)=>st(b).sat-st(a).sat)[0];return p?{layout:'palette',photos:take(1,[p]),edit:'auto',word:'PALETTE',caption:'the colours of the day',note:'The most colourful photo and the five colours it is made of.'}:null},
-   split:()=>{const f=fresh(all);let best=null,bd=0;for(const a of f)for(const b of f){const d=st(a).mean-st(b).mean;if(d>bd){bd=d;best=[a,b]}}return best&&bd>=40?{layout:'split',photos:take(2,best),edit:'auto',word:'',caption:'light / dark',note:'The brightest and the darkest frames, on one diagonal.'}:null},
-   detail:()=>{const p=fresh(all).sort((a,b)=>st(b).std-st(a).std)[0];return p?{layout:'detail',photos:take(1,[p]),edit:'auto',word:one(['LOOK CLOSER','DETAILS']),caption:'',note:'A magnifier on the most detailed part of the frame.'}:null},
+   palette:()=>{const p=keep?all[seq%N]:fresh(all).sort((a,b)=>st(b).sat-st(a).sat)[0];return p?{layout:'palette',photos:take(1,[p]),edit:'auto',word:'PALETTE',caption:'the colours of the day',note:'The most colourful photo and the five colours it is made of.'}:null},
+   split:()=>{if(keep)return {layout:'split',photos:take(2),edit:'auto',word:'',caption:'then / next',note:'Two frames in sequence on one diagonal.'};const f=fresh(all);let best=null,bd=0;for(const a of f)for(const b of f){const d=st(a).mean-st(b).mean;if(d>bd){bd=d;best=[a,b]}}return best&&bd>=40?{layout:'split',photos:take(2,best),edit:'auto',word:'',caption:'light / dark',note:'The brightest and the darkest frames, on one diagonal.'}:null},
+   detail:()=>{const p=keep?all[seq%N]:fresh(all).sort((a,b)=>st(b).std-st(a).std)[0];return p?{layout:'detail',photos:take(1,[p]),edit:'auto',word:one(['LOOK CLOSER','DETAILS']),caption:'',note:'A magnifier on the most detailed part of the frame.'}:null},
    postcard:()=>({layout:'postcard',photos:take(2),edit:'auto',word:place,caption:one(['wish you were here','back soon, probably','having the best time']),note:'A postcard home: the photo, a stamp cut from another photo, a postmark with the place.'}),
    stack2:()=>({layout:'stack2',photos:take(2),edit:'auto',word:one(['GOLDEN','TOGETHER','AFTER']),caption:'',note:'Two frames stacked with a title between them.'}),
-   beforeafter:()=>{const p=fresh(all).sort((a,b)=>st(a).std-st(b).std)[0];return p?{layout:'beforeafter',photos:take(1,[p]),edit:'auto',note:'The edit is the slide: the flattest photo, wiping from the original into the grade that suits it.'}:null}};
-  const want=Math.min(6,Math.max(3,Math.floor(N/3)));for(const k of shuffle(Object.keys(C))){if(sl.length>want)break;const x=C[k]();if(x)sl.push(x)}
-  const d2=dep.find(n=>!used.has(n));if(d2&&R()<.6)sl.splice(1+Math.floor(R()*(sl.length-1)),0,{layout:'depth',photos:take(1,[d2]),edit:'auto',word:one(['WANDER','GOLDEN','AGAIN']),note:'A mid-story title tucked behind the scene.'});
+   beforeafter:()=>{const p=keep?all[seq%N]:fresh(all).sort((a,b)=>st(a).std-st(b).std)[0];return p?{layout:'beforeafter',photos:take(1,[p]),edit:'auto',note:'The edit is the slide: the flattest photo, wiping from the original into the grade that suits it.'}:null}};
+  const want=Math.min(6,Math.max(3,Math.floor(N/3)));const keys=keep?Object.keys(C).filter(k=>k!=='pan'):shuffle(Object.keys(C));
+  for(const k of keys){if(sl.length>want)break;const x=C[k]();if(x)sl.push(x)}
+  const d2=dep.find(n=>!used.has(n));if(!keep&&d2&&R()<.6)sl.splice(1+Math.floor(R()*(sl.length-1)),0,{layout:'depth',photos:take(1,[d2]),edit:'auto',word:one(['WANDER','GOLDEN','AGAIN']),note:'A mid-story title tucked behind the scene.'});
   const many=o.tileCount||N;
   if(N>=10&&R()<.5)sl.push({layout:'huestrip',photos:[],edit:'',word:`${N} COLOURS`,caption:'every photo, squeezed into one line of its colours',note:'Every photo squeezed into a single line of its own colours, sorted into a spectrum.'});
-  else{const pop=[...all].sort((a,b)=>st(b).sat-st(a).sat)[0];sl.push({layout:'mosaic',photos:[pop],word:`${many} PHOTOS`,caption:'the most colourful one, built from all of them',note:`The most colourful photo rebuilt from tiles of ${many>N?`all ${many} photos in this moment`:'every photo'}.`})}
+  else{const pop=keep?all[all.length-1]:[...all].sort((a,b)=>st(b).sat-st(a).sat)[0];sl.push({layout:'mosaic',photos:[pop],word:`${many} PHOTOS`,caption:'the most colourful one, built from all of them',note:`The most colourful photo rebuilt from tiles of ${many>N?`all ${many} photos in this moment`:'every photo'}.`})}
   sl.push({layout:'end',photos:[],note:'Closing card: a filmstrip of the frames the story used.'});
-  return {title:($('#place').value.trim()||o.title||'My archive').slice(0,24),slides:sl}}
+  return {title,slides:sl}}
 /* ---- the stages: start (one button), scan (a big folder: pick a moment), made (your photos, how you want it, the result) ---- */
-let STAGE='start',MODE='auto',SEL='auto',CUT=0,LASTO={},LINES=[];
-function stage(st){STAGE=st;$('.wrap').dataset.stage=st;$('#start').hidden=st!=='start';$('#scanbox').hidden=st!=='scan';$('#mine').hidden=st!=='made';$('#tabs').hidden=st!=='made'||PURE;$('#badge').hidden=st!=='start';
+let STAGE='start',MODE='auto',SEL='auto',CUT=0,LASTO={},LINES=[],DUR_TARGET=0,REEL_TPL='classic',VAUDIO='music';
+const hasVideo=()=>MEDIA.some(m=>m.kind==='video');
+const minMediaCount=()=>hasVideo()?1:4;
+const fmtSec=s=>{const t=Math.max(0,Math.round(s));return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+const annSort=t=>{const el=$('#sort-status');if(el)el.textContent=t};
+
+function setWMode(wm){
+  if(PURE)wm='photos';
+  WMODE=wm;
+  document.querySelectorAll('#wmodes button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.wm===wm)));
+  const acc=wm==='videos'?'video/mp4,video/quicktime,video/webm':wm==='mixed'?'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm':'image/jpeg,image/png,image/webp';
+  ['#files','#files2','#files3'].forEach(k=>{const el=$(k);if(el)el.setAttribute('accept',acc)});
+  const fwrap=$('#start-folder'),f2=$('#folder2-wrap');
+  if(fwrap)fwrap.hidden=wm==='videos';
+  if(f2)f2.hidden=wm==='videos';
+  if(!PURE){
+    if(wm==='photos'){
+      $('#hero-t').textContent='Your photos, made into a reel';
+      $('#hero-l').textContent='Choose photos from a trip or an event. You get back a reel with music and a story to post, made from your real photos, ready in seconds.';
+      $('#start-btn').textContent='Choose photos';
+      $('#start-hint').textContent='About 20 photos make one reel. Choose hundreds and it finds the best moments first.';
+      $('#start-samples').hidden=false;
+    }else if(wm==='mixed'){
+      $('#hero-t').textContent='Photos & video clips, cut to music';
+      $('#hero-l').textContent='Mix real photos and short video clips into one 9:16 reel with synthesised music, custom order, and beat-synced cuts.';
+      $('#start-btn').textContent='Choose photos & videos';
+      $('#start-hint').textContent='Pick photos and video clips together. Music plays over all of them by default, or blend in clip audio.';
+      $('#start-samples').hidden=true;
+    }else{
+      $('#hero-t').textContent='Your video clips, turned into a reel';
+      $('#hero-l').textContent='Drop in video clips from a trip or day out. Trim highlights, drag to reorder, and export with music or original clip audio.';
+      $('#start-btn').textContent='Choose video clips';
+      $('#start-hint').textContent='MP4, MOV or WebM clips stay on your device. Cut them to the beat or play each trimmed clip in full.';
+      $('#start-samples').hidden=true;
+    }
+  }
+  if(STAGE==='made'){
+    if(wm==='mixed'&&!hasVideo())status('Switched to Photos + Videos: use “Choose / add files” or “+ Add” to include video clips.');
+    else if(wm==='videos'&&MEDIA.some(m=>m.kind!=='video'))status('Videos only mode: choose video clips to replace photos, or remove photos.');
+    else status('');
+    const prevAudio=VAUDIO;
+    if(wm==='mixed')VAUDIO='music';
+    else if(wm==='videos'&&VAUDIO==='music')VAUDIO='duck';
+    renderTray();markMood();tab(wm==='photos'&&!hasVideo()?TAB:'reel');
+    if(REEL&&((REEL.R.music.silent&&VAUDIO!=='original')||(prevAudio!==VAUDIO&&hasVideo()))){REEL=null;makeReel().catch(()=>{})}
+  }
+}
+$('#wmodes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.wm)setWMode(b.dataset.wm)});
+$('#wmodes').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const bs=[...document.querySelectorAll('#wmodes button')];const i=bs.indexOf(document.activeElement);if(i>=0)bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length].focus()}});
+
+function stage(st){STAGE=st;$('.wrap').dataset.stage=st;$('#start').hidden=st!=='start';$('#scanbox').hidden=st!=='scan';$('#mine').hidden=st!=='made';
+  const showTabs=st==='made'&&!PURE&&WMODE==='photos'&&!hasVideo();
+  $('#tabs').hidden=!showTabs;$('#badge').hidden=st!=='start';
   if(st!=='made')tab('story')}
-function tab(t){if(PURE)t='reel';TAB=t;const r=t==='reel';$('#phone').hidden=r;$('#reelstage').hidden=!r;$('#t-reel').setAttribute('aria-selected',String(r));$('#t-story').setAttribute('aria-selected',String(!r));
+function tab(t){if(PURE||hasVideo()||WMODE!=='photos')t='reel';TAB=t;const r=t==='reel';
+  $('#tabs').hidden=STAGE!=='made'||PURE||hasVideo()||WMODE!=='photos';
+  $('#phone').hidden=r;$('#reelstage').hidden=!r;$('#t-reel').setAttribute('aria-selected',String(r));$('#t-story').setAttribute('aria-selected',String(!r));
   if(!r&&reeling)reeling.abort();
   $('#reelmake').hidden=$('#music').hidden=$('#reelstat').hidden=!r;$('#reelsave').hidden=!r||!REEL;$('#share').hidden=$('#video').hidden=r||!CANSAVE;$('#why').hidden=r;
-  $('#reelai').hidden=!r||!aiOn();$('#ask').hidden=r||!aiOn();
+  $('#stpls').hidden=r||PURE||STAGE!=='made';
+  $('#reelai').hidden=!r||!aiOn()||hasVideo();$('#ask').hidden=r||!aiOn();
   $('#tip').textContent=r?(REEL?'Tap the reel to play or pause. Drag the bar to jump.':''):'Tap the right side of the story to go forward, the left side to go back. Hold to pause.';
   if(!r)t0=performance.now()}
 $('#t-reel').addEventListener('click',()=>{const was=TAB;tab('reel');if(was!=='reel'&&REEL&&!reeling&&!making&&REEL.imgs===IMG){Film.unlock();playReel().catch(()=>{})}});   // the reel plays when you open it (if it is still being made, made() plays it when ready)
@@ -770,63 +935,348 @@ $('#t-story').addEventListener('click',()=>tab('story'));
 $('#tabs').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const n=e.target.id==='t-story'?$('#t-reel'):$('#t-story');n.focus()}});
 const placeName=()=>$('#place').value.trim()||(!MINE?ARCH[A].place:'');
 /* the story (slides) for the current mode: automatic, or automatic with your lines as its captions */
-function storyPlan(remix){const o=MINE?{...LASTO,remix}:{word:ARCH[A].place,subject:ARCH[A].subject,occasion:ARCH[A].occasion,title:`${ARCH[A].place}${remix?', remixed':''}`,coverPhoto:ARCH[A].cover,remix};
-  let st=!MINE&&!remix&&!$('#place').value.trim()?JSON.parse(document.getElementById(ARCH[A].saved).textContent):autoPlan(o);
-  if(remix&&story)for(let k=0;k<6;k++){const a=st.slides[0],b=story.slides[0];if(a.layout!==b.layout||(a.photos||[])[0]!==(b.photos||[])[0])break;st=autoPlan(o)}   // a remix always opens differently
+function storyPlan(remix){const o=MINE?{...LASTO,remix,template:STORY_TPL,customOrder:CUSTOM_ORDER}:{word:ARCH[A].place,subject:ARCH[A].subject,occasion:ARCH[A].occasion,title:`${ARCH[A].place}${remix?', remixed':''}`,coverPhoto:ARCH[A].cover,remix,template:STORY_TPL,customOrder:CUSTOM_ORDER};
+  let st=!MINE&&!remix&&!$('#place').value.trim()&&STORY_TPL==='classic'&&!CUSTOM_ORDER&&!REMOVED.length?JSON.parse(document.getElementById(ARCH[A].saved).textContent):autoPlan(o);
+  if(remix&&story&&STORY_TPL==='classic')for(let k=0;k<6;k++){const a=st.slides[0],b=story.slides[0];if(a.layout!==b.layout||(a.photos||[])[0]!==(b.photos||[])[0])break;st=autoPlan(o)}
   if(MODE==='mine'&&LINES.length){const sl=st.slides.filter(z=>z.layout!=='end'&&z.layout!=='huestrip'&&z.layout!=='mosaic'),L=LINES.slice(0,sl.length);
     L.forEach((t,i)=>{const z=sl[L.length===1?0:Math.round(i*(sl.length-1)/(L.length-1))];z.caption=t.slice(0,60);z.note='Your words, as written.'})}
   return st}
+
+/* ---- 2D grid drag-and-drop & keyboard reorder (left/right/top/bottom) ---- */
+const moveNode=(box,node,ref)=>{if('moveBefore'in box){try{box.moveBefore(node,ref);return true}catch(_){}}if(ref)ref.before(node);else box.append(node);return false};
+function sortable(grid,onReorder,{handleSel='.pdrag',itemSel='.pitem',idAttr='id'}={}){
+  if(grid._sortBound)return;grid._sortBound=true;
+  const items=()=>[...grid.querySelectorAll(itemSel)];
+  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const flipMove=(fn)=>{
+    const els=items(),before=new Map(els.map(e=>[e,e.getBoundingClientRect()]));
+    fn();
+    if(reduced())return;
+    items().forEach(e=>{const b=before.get(e),a=e.getBoundingClientRect();if(!b)return;const dx=b.left-a.left,dy=b.top-a.top;
+      if(Math.abs(dx)>1||Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}],{duration:160,easing:'ease-out'})});
+  };
+  let drag=null,kbGrab=null;
+  const endDrag=(cancel)=>{
+    if(!drag)return;const d=drag;drag=null;
+    d.item.classList.remove('dragging');d.item.style.transform='';
+    if(cancel){d.initOrder.forEach(n=>moveNode(grid,n,null));annSort('Reorder cancelled.')}
+    else{
+      const now=items(),idx=now.indexOf(d.item);
+      if(idx!==d.startIdx){annSort(`Moved item to position ${idx+1} of ${now.length}.`);onReorder(now.map(e=>e.dataset[idAttr]))}
+    }
+    try{if(d.capEl.hasPointerCapture(d.pid))d.capEl.releasePointerCapture(d.pid)}catch(_){}
+  };
+  grid.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag)return;
+    const item=e.target.closest(itemSel);if(!item)return;
+    const onH=!!e.target.closest(handleSel);
+    if(!onH&&(e.pointerType==='touch'||e.target.closest('button,input')))return;
+    const initOrder=items(),r=item.getBoundingClientRect();
+    drag={pid:e.pointerId,item,capEl:onH?e.target.closest(handleSel):item,sx:e.clientX,sy:e.clientY,ox:0,oy:0,active:onH,initOrder,startIdx:initOrder.indexOf(item),slotW:r.width,slotH:r.height};
+    if(onH){try{drag.capEl.setPointerCapture(e.pointerId)}catch(_){}item.classList.add('dragging')}
+  });
+  grid.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.pid)return;
+    const dx=e.clientX-drag.sx-drag.ox,dy=e.clientY-drag.sy-drag.oy;
+    if(!drag.active){if(Math.hypot(dx,dy)<6)return;drag.active=true;drag.item.classList.add('dragging');try{drag.capEl.setPointerCapture(e.pointerId)}catch(_){}}
+    drag.item.style.transform=`translate3d(${dx}px,${dy}px,0)`;
+    const cur=items(),myIdx=cur.indexOf(drag.item);
+    const rects=cur.map(el=>el===drag.item?null:el.getBoundingClientRect());
+    let best=-1,bestD=1e9;
+    rects.forEach((rc,i)=>{
+      if(!rc)return;
+      if(e.clientX>=rc.left&&e.clientX<=rc.right&&e.clientY>=rc.top&&e.clientY<=rc.bottom){best=i;bestD=0;return}
+      const d=Math.hypot(e.clientX-(rc.left+rc.width/2),e.clientY-(rc.top+rc.height/2));
+      if(d<bestD){bestD=d;best=i}
+    });
+    if(best>=0&&best!==myIdx&&(bestD===0||bestD<Math.max(drag.slotW,drag.slotH)*.75)){
+      const r0=drag.item.getBoundingClientRect();
+      const target=cur[best],ref=best<myIdx?target:target.nextElementSibling;
+      flipMove(()=>{if(!moveNode(grid,drag.item,ref)){try{drag.capEl.setPointerCapture(drag.pid)}catch(_){}}});
+      const r1=drag.item.getBoundingClientRect();
+      drag.ox+=r1.left-r0.left;drag.oy+=r1.top-r0.top;
+      drag.item.style.transform=`translate3d(${e.clientX-drag.sx-drag.ox}px,${e.clientY-drag.sy-drag.oy}px,0)`;
+    }
+  });
+  grid.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pid)endDrag(false)});
+  grid.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pid)endDrag(true)});
+  grid.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&drag){e.preventDefault();endDrag(true);return}
+    const h=e.target.closest(handleSel);if(!h)return;
+    const item=h.closest(itemSel);if(!item)return;
+    if(e.key===' '||e.key==='Enter'){
+      e.preventDefault();
+      if(!kbGrab){kbGrab={item,initOrder:items(),startIdx:items().indexOf(item)};item.classList.add('grabbed');h.setAttribute('aria-pressed','true');annSort('Grabbed. Use arrow keys to move, Space to drop, Escape to cancel.')}
+      else{const now=items(),idx=now.indexOf(kbGrab.item);kbGrab.item.classList.remove('grabbed');h.setAttribute('aria-pressed','false');
+        const changed=idx!==kbGrab.startIdx;kbGrab=null;
+        if(changed){annSort(`Dropped at position ${idx+1} of ${now.length}.`);onReorder(now.map(x=>x.dataset[idAttr]))}else annSort('Dropped in place.')}
+      return;
+    }
+    if(e.key==='Escape'&&kbGrab){e.preventDefault();kbGrab.item.classList.remove('grabbed');h.setAttribute('aria-pressed','false');
+      flipMove(()=>kbGrab.initOrder.forEach(n=>moveNode(grid,n,null)));h.focus({preventScroll:true});kbGrab=null;annSort('Reorder cancelled.');return}
+    if(!kbGrab||kbGrab.item!==item)return;
+    const list=items(),idx=list.indexOf(item);
+    let to=-1;
+    if(e.key==='ArrowLeft')to=Math.max(0,idx-1);
+    else if(e.key==='ArrowRight')to=Math.min(list.length-1,idx+1);
+    else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      const rs=list.map(x=>{const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}),cur=rs[idx];
+      const dir=e.key==='ArrowUp'?-1:1;let bd=1e9;
+      rs.forEach(([x,y],i)=>{if((y-cur[1])*dir>10){const d=Math.abs(y-cur[1])*2+Math.abs(x-cur[0]);if(d<bd){bd=d;to=i}}});
+    }else return;
+    e.preventDefault();
+    if(to>=0&&to!==idx){
+      const ref=to<idx?list[to]:list[to].nextElementSibling;
+      flipMove(()=>{moveNode(grid,item,ref)});
+      item.scrollIntoView({block:'nearest',inline:'nearest'});
+      h.focus({preventScroll:true});
+      annSort(`Position ${to+1} of ${list.length}.`);
+    }
+  });
+}
+
+/* ---- media tray (remove, restore in original order, 2D drag reorder, video clip trim) ---- */
+function syncMediaArrays(){
+  IMG=MEDIA.map(m=>m.img);N=IMG.length;
+  MASK={};MASKED={};FOCUS={};CREDITS=[];
+  const ml=[];
+  MEDIA.forEach((m,i)=>{
+    if(m.mask)MASK[i+1]=m.mask;
+    if(m.masked!=null)MASKED[i+1]=m.masked;
+    if(m.focus)FOCUS[i+1]=m.focus;
+    if(m.credit)CREDITS.push(m.credit);
+    ml.push(m.meta||{});
+  });
+  setMeta(ml);
+  tiles();
+  if(LASTO.tiles)TILE=TILE.concat(LASTO.tiles.map(tileOf));
+}
+function insertRestoredMedia(m){
+  if(!CUSTOM_ORDER){
+    const mt=m.meta&&m.meta.t;
+    const idx=MEDIA.findIndex(q=>(mt!=null&&q.meta&&q.meta.t!=null?q.meta.t>mt:q.origOrd>m.origOrd));
+    if(idx>=0)MEDIA.splice(idx,0,m);else MEDIA.push(m);
+  }else{
+    const idSet=new Set(MEDIA.map(x=>x.origOrd));
+    let at=-1;
+    for(let o=m.origOrd-1;o>=0;o--){const i=MEDIA.findIndex(x=>x.origOrd===o);if(i>=0){at=i+1;break}}
+    if(at<0)for(let o=m.origOrd+1;o<1e6;o++){const i=MEDIA.findIndex(x=>x.origOrd===o);if(i>=0){at=i;break}}
+    if(at>=0)MEDIA.splice(at,0,m);else MEDIA.push(m);
+  }
+}
+function renderTrim(){
+  const box=$('#ptrim'),m=SEL_VID&&MEDIA.find(x=>x.id===SEL_VID);
+  if(!m||m.kind!=='video'){box.hidden=true;box.innerHTML='';SEL_VID=null;return}
+  box.hidden=false;box.innerHTML='';
+  const maxSt=Math.max(0,+(m.dur-.8).toFixed(1));
+  const maxLn=Math.max(.8,+Math.min(12,m.dur-m.trimStart).toFixed(1));
+  const r1=document.createElement('div');r1.className='prow';
+  r1.innerHTML=`<b>Clip trim (${fmtSec(m.dur)})</b><span>Start: <b id="tr-sv">${m.trimStart.toFixed(1)}s</b></span><input id="tr-s" type="range" min="0" max="${maxSt}" step="0.2" value="${m.trimStart}">`;
+  const r2=document.createElement('div');r2.className='prow';
+  r2.innerHTML=`<span>Keep: <b id="tr-lv">${m.trimLen.toFixed(1)}s</b></span><input id="tr-l" type="range" min="0.8" max="${maxLn}" step="0.2" value="${m.trimLen}">`;
+  box.append(r1,r2);
+  const sIn=r1.querySelector('#tr-s'),lIn=r2.querySelector('#tr-l');
+  sIn.addEventListener('input',()=>{
+    m.trimStart=+sIn.value;
+    const nl=Math.max(.8,+Math.min(12,m.dur-m.trimStart).toFixed(1));
+    lIn.max=nl;if(m.trimLen>nl){m.trimLen=nl;lIn.value=nl;r2.querySelector('#tr-lv').textContent=nl.toFixed(1)+'s'}
+    r1.querySelector('#tr-sv').textContent=m.trimStart.toFixed(1)+'s';
+  });
+  sIn.addEventListener('change',()=>{try{m.video.currentTime=m.trimStart}catch(_){}recut(false,false)});
+  lIn.addEventListener('input',()=>{m.trimLen=+lIn.value;r2.querySelector('#tr-lv').textContent=m.trimLen.toFixed(1)+'s'});
+  lIn.addEventListener('change',()=>{recut(false,false)});
+}
+function renderTray(){
+  const wrap=$('#traywrap'),g=$('#tray');if(!wrap||PURE)return;
+  wrap.hidden=!MEDIA.length;
+  const minN=minMediaCount(),vc=MEDIA.filter(m=>m.kind==='video').length,pc=MEDIA.length-vc;
+  $('#tray-cnt').textContent=vc&&pc?`${pc} photos + ${vc} videos`:vc?`${vc} video clips`:`${MEDIA.length} selected`;
+  $('#tray-reset').hidden=!CUSTOM_ORDER;
+  $('#tray-burst').hidden=!(LASTO.fromScan&&LASTO.burstCount>0);
+  if(LASTO.burstCount>0)$('#tray-burst').textContent=`Add from burst duplicates (${LASTO.burstCount})`;
+  g.innerHTML='';
+  MEDIA.forEach((m,i)=>{
+    const item=document.createElement('div');item.className='pitem'+(SEL_VID===m.id?' sel':'');item.dataset.id=m.id;
+    const c=mk(112,112);coverF(c.getContext('2d'),m.img,0,0,112,112);item.append(c);
+    const ord=document.createElement('span');ord.className='pord';ord.textContent=String(i+1);
+    const drag=document.createElement('button');drag.type='button';drag.className='pdrag';drag.textContent='⋮⋮';drag.setAttribute('aria-label',`Reorder item ${i+1}`);drag.title='Drag left, right, up, or down to reorder';
+    const rem=document.createElement('button');rem.type='button';rem.className='prem';rem.textContent='×';rem.setAttribute('aria-label',`Remove item ${i+1}`);rem.title='Remove from set';
+    rem.disabled=MEDIA.length<=minN;
+    rem.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(MEDIA.length<=minN){status(`Keep at least ${minN} item${minN>1?'s':''} in this reel.`,true);return}
+      const [gone]=MEDIA.splice(i,1);REMOVED.push(gone);if(SEL_VID===gone.id)SEL_VID=null;
+      syncMediaArrays();haveRow();renderTray();
+      if(LASTO.fromScan&&window.ASScan&&ASScan.syncFromHost){ASScan.syncFromHost(MEDIA.map(x=>x.meta.scanId).filter(x=>x!=null),gone.meta.scanId!=null?[gone.meta.scanId]:[],CUSTOM_ORDER)}
+      recut(false,false);
+    });
+    item.append(ord,drag,rem);
+    if(m.kind==='video'){
+      const vb=document.createElement('button');vb.type='button';vb.className='pvid';vb.textContent=`▶ ${fmtSec(m.trimLen)}`;vb.title='Trim clip window';
+      vb.addEventListener('click',e=>{e.stopPropagation();SEL_VID=SEL_VID===m.id?null:m.id;renderTray()});
+      item.append(vb);
+    }
+    g.append(item);
+  });
+  sortable(g,ids=>{
+    const byId=new Map(MEDIA.map(m=>[m.id,m]));
+    MEDIA=ids.map(id=>byId.get(id)).filter(Boolean);
+    CUSTOM_ORDER=true;
+    syncMediaArrays();haveRow();renderTray();
+    if(LASTO.fromScan&&window.ASScan&&ASScan.syncFromHost){ASScan.syncFromHost(MEDIA.map(x=>x.meta.scanId).filter(x=>x!=null),[],true)}
+    recut(false,false);
+  },{handleSel:'.pdrag',itemSel:'.pitem',idAttr:'id'});
+  renderTrim();
+  const pr=$('#prems'),rg=$('#rems');
+  pr.hidden=!REMOVED.length;
+  if(REMOVED.length){
+    $('#prems-sum').textContent=`Removed (${REMOVED.length}) — click + Add to restore in order`;
+    rg.innerHTML='';
+    REMOVED.forEach((m,ri)=>{
+      const box=document.createElement('div');box.className='pitem';
+      const c=mk(96,96);coverF(c.getContext('2d'),m.img,0,0,96,96);box.append(c);
+      const add=document.createElement('button');add.type='button';add.className='padd';add.textContent='+ Add';
+      add.addEventListener('click',()=>{
+        REMOVED.splice(ri,1);insertRestoredMedia(m);
+        syncMediaArrays();haveRow();renderTray();
+        if(LASTO.fromScan&&window.ASScan&&ASScan.syncFromHost){ASScan.syncFromHost(MEDIA.map(x=>x.meta.scanId).filter(x=>x!=null),[],CUSTOM_ORDER)}
+        recut(false,false);
+      });
+      box.append(add);rg.append(box);
+    });
+  }
+}
+$('#tray-reset').addEventListener('click',()=>{
+  CUSTOM_ORDER=false;
+  MEDIA.sort((a,b)=>(a.meta&&a.meta.t&&b.meta&&b.meta.t?a.meta.t-b.meta.t:a.origOrd-b.origOrd));
+  syncMediaArrays();haveRow();renderTray();
+  if(LASTO.fromScan&&window.ASScan&&ASScan.syncFromHost)ASScan.syncFromHost(MEDIA.map(x=>x.meta.scanId).filter(x=>x!=null),[],false);
+  recut(false,false);
+});
+$('#tray-burst').addEventListener('click',()=>{
+  const m=$('#moments');if(!m)return;m.hidden=false;const sk=m.querySelector('.mskip');if(sk)sk.open=true;
+  m.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
 function haveRow(){const th=$('#thumbs');th.innerHTML='';IMG.slice(0,5).forEach(im=>{const c=mk(88,88);coverF(c.getContext('2d'),im,0,0,88,88);th.append(c)});
   const ds=META.map(m=>m.day||(m.t?new Date(m.t).toISOString().slice(0,10):null)).filter(Boolean).sort(),f=d=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const when=ds.length?(ds[0]===ds[ds.length-1]?f(ds[0]):`${f(ds[0])} – ${f(ds[ds.length-1])}`):'';
-  $('#have-t').textContent=MINE?`${N} of your photos`:`Example photos: ${ARCH[A].place}`;
-  $('#have-s').textContent=MINE?[LASTO.moment,when||'no dates on these photos, so they keep the order you chose them in'].filter(Boolean).join(' · '):[`${N} photos`,A==='apollo'?'NASA, public domain':A==='kodak'?'Kodak PhotoCD test images':'Wikimedia Commons, credited at the end'].join(' · ');
-  $('#change-l').textContent=MINE?'Choose other photos':'Choose your own photos'}
+  const vc=MEDIA.filter(m=>m.kind==='video').length,pc=N-vc;
+  $('#have-t').textContent=MINE?(vc&&pc?`${pc} photos · ${vc} video clips`:vc?`${vc} of your video clips`:`${N} of your photos`):`Example photos: ${ARCH[A].place}`;
+  $('#have-s').textContent=MINE?[LASTO.moment,CUSTOM_ORDER?'custom dragged order':(when||'ordered as chosen')].filter(Boolean).join(' · '):[`${N} photos`,CUSTOM_ORDER?'custom dragged order':null,A==='apollo'?'NASA, public domain':A==='kodak'?'Kodak PhotoCD test images':'Wikimedia Commons, credited at the end'].filter(Boolean).join(' · ');
+  $('#change-l').textContent=MINE?(WMODE==='videos'?'Choose other clips':WMODE==='mixed'?'Choose other photos/videos':'Choose other photos'):'Choose your own photos'}
 function selMode(m){SEL=m;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.mode===m)));$('#p-mine').hidden=m!=='mine';$('#p-ai').hidden=m!=='ai'}
-/* photos are in: show them, make the story and the reel straight away (no AI), the reel waits for ▶ (sound needs a tap) */
-async function made(){stage('made');MODE='auto';CUT=0;TRACK='';TRACKCUT='';CUTSTYLE='story';TALE='';REELSPEC=null;selMode(PURE?'ai':'auto');haveRow();resetReel();
-  busyOn(MINE?'Editing your photos…':'Editing the example photos…',.9);await paint();build(storyPlan(false));busyOff();
-  tab('story');pickSheet();peek(null);window.scrollTo({top:0,behavior:'smooth'});   // the story first (on claude.ai, where there are no slides, the reel)
-  status(MINE?(PURE?`${N} photos in. ↻ Remix for a different cut, ✨ to let Claude make it, or change the music and pace below.`:`${N} photos in: your story is playing. Tap its sides to move through it, ↻ Remix for another, or 🎵 Reel with music for a reel.`):'');
-  try{await makeReel();if(TAB==='reel'&&REEL&&!reeling&&!making)autoPlay()}catch(e){console.error(e);rov(null);rstat('Could not make the reel in this browser: '+(e&&e.message||e),true)}}
-/* the result first: once made, the reel plays by itself when the browser allows sound (after a tap on this page); otherwise ▶ waits */
+
+/* story templates UI */
+Object.entries(STORY_TPLS).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.dataset.st=k;b.textContent=t.name;b.title=t.desc;b.setAttribute('aria-pressed',String(k===STORY_TPL));$('#stpls').append(b)});
+$('#stpls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.st)return;STORY_TPL=b.dataset.st;
+  document.querySelectorAll('#stpls button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.st===STORY_TPL)));
+  VIDEO=null;SHARE=null;build(storyPlan(false));status(`Story template: ${STORY_TPLS[STORY_TPL].name}.`)});
+
+/* photos / videos are in: show them, make the story and the reel straight away (no AI), the reel waits for ▶ */
+async function made(opts={}){
+  if(!opts.syncOnly){stage('made');MODE='auto';CUT=0;TRACK='';TRACKCUT='';CUTSTYLE=WMODE==='videos'?'clips':'story';TALE='';REELSPEC=null;selMode(PURE?'ai':'auto');
+    if(WMODE==='mixed')VAUDIO='music';else if(WMODE==='videos')VAUDIO='duck';else VAUDIO='music';}
+  haveRow();renderTray();resetReel();
+  const useReelOnly=PURE||hasVideo()||WMODE!=='photos';
+  if(!useReelOnly){
+    if(!opts.syncOnly)busyOn(MINE?'Editing your photos…':'Editing the example photos…',.9);
+    await paint();build(storyPlan(false));if(!opts.syncOnly)busyOff();
+  }
+  tab(useReelOnly?'reel':(opts.syncOnly?TAB:'story'));
+  pickSheet();peek(null);
+  if(!opts.syncOnly)window.scrollTo({top:0,behavior:'smooth'});
+  if(!opts.syncOnly)status(MINE?(PURE?`${N} photos in. ↻ Remix for a different cut, ✨ to let Claude make it, or change the music and pace below.`:useReelOnly?`${N} clips in: building your reel…`:`${N} photos in: your story is playing. Tap its sides to move through it, ↻ Remix for another, or 🎵 Reel with music for a reel.`):'');
+  try{await makeReel();if(TAB==='reel'&&REEL&&!reeling&&!making&&!WANT_RECUT)autoPlay()}catch(e){console.error(e);rov(null);rstat('Could not make the reel in this browser: '+(e&&e.message||e),true)}}
 async function autoPlay(){const ua=navigator.userActivation,R=REEL;if(ua&&!ua.hasBeenActive)return;
   try{await playReel({auto:true})}catch(_){if(REEL===R&&!reeling)rstat(`“${R.spec.title}”: ${Math.round(R.R.music.end)} s, cut to “${R.track.name}”. Press ▶ to play it.`)}}
-async function useImages(out,o={}){LASTO=o;
-  if(out.length<4){status('Need at least 4 photos that open here (JPEG, PNG or WebP; on a Windows laptop HEIC photos will not open).',true);return false}
+let MID=0;
+async function useMediaItems(items,o={}){LASTO=o;
+  const hasV=items.some(x=>x.kind==='video');
+  if(items.length<(hasV?1:4)){status(hasV?'Pick at least 1 video clip.':'Need at least 4 photos that open here (JPEG, PNG or WebP; on a Windows laptop HEIC photos will not open).',true);return false}
   if(!o.fromScan){$('#moments').hidden=true;if(window.ASScan&&ASScan.forget)ASScan.forget()}
-  IMG=out;N=out.length;MASK={};MASKED={};MINE=true;setMeta(o.meta||[]);FOCUS={};credits();$('#place').value='';LINES=[];$('#lines').value='';
-  tiles();if(o.tiles)TILE=TILE.concat(o.tiles.map(tileOf));await made();return true}
+  MINE=true;CUSTOM_ORDER=!!o.customOrder;if(!o.syncOnly){REMOVED=[];SEL_VID=null;$('#place').value='';LINES=[];$('#lines').value=''}
+  MEDIA=items.map((x,i)=>({...x,id:x.id||'m-'+(++MID),origOrd:x.origOrd!=null?x.origOrd:i}));
+  syncMediaArrays();
+  if(!o.syncOnly)ORIG_MEDIA=[...MEDIA];
+  await made({syncOnly:!!o.syncOnly});return true}
+async function useImages(out,o={}){
+  const items=out.map((im,i)=>({kind:'photo',img:im,meta:(o.meta&&o.meta[i])||{},origOrd:i,id:(o.meta&&o.meta[i]&&o.meta[i].scanId!=null)?'scan-'+o.meta[i].scanId:undefined}));
+  return useMediaItems(items,o);
+}
 /* remake what is showing, in the current mode; remix: a new cut (new photo picks and look, new music unless you chose one) */
-async function recut(remix,play){if(!IMG.length||making||rbusy)return;if(reeling)reeling.abort();
+let WANT_RECUT=null;
+async function recut(remix,play,rebuildStory=true){if(!IMG.length||rbusy)return;if(reeling)reeling.abort();
+  if(making){RGEN++;REEL=null;WANT_RECUT={remix:!!remix||!!(WANT_RECUT&&WANT_RECUT.remix),play:!!play,rebuildStory:rebuildStory||!!(WANT_RECUT&&WANT_RECUT.rebuildStory)};if(rebuildStory&&!hasVideo()&&WMODE==='photos'){await paint();build(storyPlan(remix))}return}
   if(remix){CUT++;if(!TRACK){const ph=reelPhotos();let k=CUT,t=Music.trackFor(ph,k);if(REEL&&t.id===REEL.track.id)t=Music.trackFor(ph,++k);TRACKCUT=t.id}}
-  busyOn(remix?`Remix ${CUT}: a new cut…`:'Making it again…',.9);await paint();build(storyPlan(remix));busyOff();
+  if(rebuildStory&&!hasVideo()&&WMODE==='photos'){busyOn(remix?`Remix ${CUT}: a new cut…`:'Making it again…',.9);await paint();build(storyPlan(remix));busyOff()}
   if(MODE!=='ai'||!REELSPEC)REELSPEC=null;REEL=null;
-  try{await makeReel();if(play){Film.unlock();await playReel()}}catch(e){console.error(e);rov(null);rstat('Could not make the reel in this browser: '+(e&&e.message||e),true)}}
+  try{await makeReel();if(play&&REEL&&!making&&!WANT_RECUT){Film.unlock();await playReel()}}catch(e){console.error(e);rov(null);rstat('Could not make the reel in this browser: '+(e&&e.message||e),true)}}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('#screen').append(d);setTimeout(()=>d.remove(),2700)}
 $('#remix').addEventListener('click',async()=>{if(!IMG.length||making||rbusy)return;Film.unlock();const play=TAB==='reel';const p=recut(true,false);await p;
-  toast(`Remix ${CUT}: ${REEL?`“${REEL.track.name}” (${Music.MOODS[REEL.mood].label}), `:''}new ${TAB==='reel'?(PURE?'photo picks and crops':'photo picks and look'):'slides'}`);
-  status(`Remix ${CUT}. Story: ${story.slides.map(z=>z.layout).join(' · ')}.`);if(play&&REEL)await playReel()});
+  toast(`Remix ${CUT}: ${REEL?`“${REEL.track.name}” (${Music.MOODS[REEL.mood].label}), `:''}new ${TAB==='reel'?(PURE?'photo picks and crops':'look and pacing'):'slides'}`);
+  status(`Remix ${CUT}.`+(!hasVideo()&&WMODE==='photos'&&story?` Story: ${story.slides.map(z=>z.layout).join(' · ')}.`:''));if(play&&REEL)await playReel()});
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',async()=>{const m=b.dataset.mode;selMode(m);
   if(m==='auto'&&MODE!=='auto'){MODE='auto';CUT=0;await recut(false,TAB==='reel')}
   if(m==='mine')$('#lines').focus();if(m==='ai')showAI()}));
 $('#usemine').addEventListener('click',async()=>{LINES=$('#lines').value.split('\n').map(t=>t.trim()).filter(Boolean);if(!LINES.length){$('#lines').focus();return}
   Film.unlock();MODE='mine';await recut(false,TAB==='reel');rstat(`Your ${LINES.length} lines are the captions. Edit them and press the button again to change it.`)});
 $('#place').addEventListener('change',()=>{if(STAGE==='made'&&MODE!=='ai')recut(false,false)});
-window.AS={busy:(t,f)=>t?busyOn(t,f):busyOff(),paint,peek:(b,r)=>b==null?(STAGE!=='made'&&peek(null)):peek(b,r),useImages,status,stage,pickEdit,stats,play:st=>build(st),plan:o=>autoPlan(o||{}),shot:(n,w,h,e)=>shot(n,w,h,e),setAdapt:v=>{ADAPT=!!v},photoCount:()=>N,reel:()=>REEL,reelSpec:()=>reelSpec(),reelPhotos:()=>reelPhotos()};
-/* one button for photos: up to 30 go straight in (in the order they were taken, when the camera wrote a date); more go through the scan (scan.js), which finds the moments first */
-async function direct(list){const fs=list.slice(0,30);busyOn(`Reading your photos on this device… 0 of ${fs.length}`,0);await paint();
-  let meta=[];try{if(window.ASScan)meta=await ASScan.meta(fs)}catch(_){}
-  const out=[],om=[];for(let i=0;i<fs.length;i++){try{const b=await createImageBitmap(fs[i]),s=Math.min(1,2048/Math.max(b.width,b.height)),c=mk(Math.round(b.width*s),Math.round(b.height*s));c.getContext('2d').drawImage(b,0,0,c.width,c.height);out.push(c);om.push(meta[i]||{});peek(c)}catch(_){}
-    busyOn(`Reading your photos on this device… ${i+1} of ${fs.length}`,.8*(i+1)/fs.length)}
-  const ord=out.map((_,i)=>i);if(om.filter(m=>m.t).length>=out.length*.6)ord.sort((a,b)=>(om[a].t||Infinity)-(om[b].t||Infinity));
-  return useImages(ord.map(i=>out[i]),{meta:ord.map(i=>om[i])})}
-async function pickFiles(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(reeling)reeling.abort();busyOn(`Opening ${fs.length} photos…`);await paint();
-  try{if(fs.length<=30||!window.ASScan){await direct(fs);return}
+window.AS={busy:(t,f)=>t?busyOn(t,f):busyOff(),paint,peek:(b,r)=>b==null?(STAGE!=='made'&&peek(null)):peek(b,r),useImages,useMediaItems,sortable,status,stage,pickEdit,stats,play:st=>build(st),plan:o=>autoPlan(o||{}),shot:(n,w,h,e)=>shot(n,w,h,e),setAdapt:v=>{ADAPT=!!v},photoCount:()=>N,reel:()=>REEL,reelSpec:()=>reelSpec(),reelPhotos:()=>reelPhotos(),setWMode,wmode:()=>WMODE};
+
+const VID_RX=/\.(mp4|m4v|mov|webm|mkv)$/i;
+const isVidFile=f=>(f.type&&f.type.startsWith('video/'))||VID_RX.test(f.name||'');
+async function inspectVideo(file){
+  const u=URL.createObjectURL(file),v=document.createElement('video');
+  v.preload='auto';v.muted=true;v.playsInline=true;v.src=u;
+  await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error('video load'));setTimeout(()=>no(new Error('timeout')),12000)});
+  const dur=isFinite(v.duration)&&v.duration>0?v.duration:4;
+  const seekAt=Math.min(dur*.25,Math.max(0.1,dur-0.1));
+  await new Promise(ok=>{let done=false;const fin=()=>{if(!done){done=true;ok()}};v.addEventListener('seeked',fin,{once:true});try{v.currentTime=seekAt}catch(_){fin()}setTimeout(fin,1500)});
+  const s=Math.min(1,1280/Math.max(v.videoWidth||720,v.videoHeight||1280)),c=mk(Math.max(16,Math.round((v.videoWidth||720)*s)),Math.max(16,Math.round((v.videoHeight||1280)*s)));
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const hasAudio=v.audioTracks?v.audioTracks.length>0:true;
+  const trimStart=dur>4?+(dur*.15).toFixed(1):0,trimLen=+Math.min(dur-trimStart,4).toFixed(1);
+  return {kind:'video',img:c,video:v,dur,trimStart,trimLen,hasAudio,meta:{t:file.lastModified||null,day:file.lastModified?new Date(file.lastModified).toISOString().slice(0,10):null}};
+}
+async function direct(list){
+  const vids=list.filter(isVidFile),imgs=list.filter(f=>!isVidFile(f)).slice(0,30);
+  if(WMODE==='videos'&&!vids.length){status('Please choose MP4, MOV or WebM video clips.',true);return}
+  if(vids.length&&WMODE==='photos')setWMode('mixed');
+  const fs=WMODE==='videos'?vids.slice(0,20):[...imgs,...vids].slice(0,30);
+  busyOn(`Reading ${fs.length} items on this device… 0 of ${fs.length}`,0);await paint();
+  const imgFiles=fs.filter(f=>!isVidFile(f));
+  let meta=[];try{if(imgFiles.length&&window.ASScan)meta=await ASScan.meta(imgFiles)}catch(_){}
+  const out=[];let imi=0;
+  for(let i=0;i<fs.length;i++){
+    const f=fs[i];
+    if(isVidFile(f)){try{const vm=await inspectVideo(f);out.push(vm);peek(vm.img)}catch(_){}}
+    else{const m=meta[imi++]||{};try{const b=await createImageBitmap(f),s=Math.min(1,2048/Math.max(b.width,b.height)),c=mk(Math.round(b.width*s),Math.round(b.height*s));c.getContext('2d').drawImage(b,0,0,c.width,c.height);out.push({kind:'photo',img:c,meta:m});peek(c)}catch(_){}}
+    busyOn(`Reading on this device… ${i+1} of ${fs.length}`,.8*(i+1)/fs.length);
+  }
+  if(out.filter(x=>x.meta&&x.meta.t).length>=out.length*.6)out.sort((a,b)=>(a.meta.t||Infinity)-(b.meta.t||Infinity));
+  return useMediaItems(out,{});
+}
+async function pickFiles(e){const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(reeling)reeling.abort();busyOn(`Opening ${fs.length} files…`);await paint();
+  try{const hasV=fs.some(isVidFile);
+    if(hasV||fs.length<=30||!window.ASScan){await direct(fs);return}
     let n=0;try{n=await ASScan.run(fs)}catch(_){}if(!n){status('These photos carry no dates to sort them by, so the reel uses the first 30.');await direct(fs);return}
     busyOff();window.scrollTo({top:0,behavior:'smooth'})}
-  catch(_){status('Could not open those photos here.',true)}finally{busyOff();if(STAGE!=='made')peek(null)}}
+  catch(_){status('Could not open those files here.',true)}finally{busyOff();if(STAGE!=='made')peek(null)}}
 ['#files','#files2','#files3'].forEach(k=>$(k).addEventListener('change',pickFiles));
+$('#files-add').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(reeling)reeling.abort();busyOn(`Adding ${fs.length} items…`);await paint();
+  try{const imgF=fs.filter(f=>!isVidFile(f));let meta=[];try{if(imgF.length&&window.ASScan)meta=await ASScan.meta(imgF)}catch(_){}
+    let imi=0;const added=[];
+    for(const f of fs){
+      if(isVidFile(f)){try{added.push(await inspectVideo(f))}catch(_){}}
+      else{const m=meta[imi++]||{};try{const b=await createImageBitmap(f),s=Math.min(1,2048/Math.max(b.width,b.height)),c=mk(Math.round(b.width*s),Math.round(b.height*s));c.getContext('2d').drawImage(b,0,0,c.width,c.height);added.push({kind:'photo',img:c,meta:m})}catch(_){}}
+    }
+    if(added.length){
+      if(added.some(x=>x.kind==='video')&&WMODE==='photos')setWMode('mixed');
+      const next=[...MEDIA,...added.map((x,k)=>({...x,id:'m-'+(++MID),origOrd:MEDIA.length+k}))];
+      await useMediaItems(next,{...LASTO,syncOnly:true,customOrder:CUSTOM_ORDER});
+    }
+  }finally{busyOff()}});
 ['#files','#files2','#files3','#folder','#folder2','#folder3'].forEach(k=>$(k).addEventListener('click',()=>{try{Film.unlock()}catch(_){}}));
 
 /* ---- Claude as art director ---- */
@@ -850,6 +1300,7 @@ Layouts (photo counts are exact):
 - cover: 1 photo as a magazine cover; word is the masthead; caption is up to 3 cover lines separated by " / ".
 - years: 3-4 photos from different dates as a timeline with their dates (only when photos carry dates).
 - number: 1 photo as a dark backdrop; word is ONE number the archive itself shows (years or days it covers, photos in it); caption says what it counts.
+- gallery: 1 photo in a clean 4:5 museum mat with its 5 colour dots and a minimal caption below.
 Edits: warm, teal, punchy, faded, mono, golden (warm highlights, deep shadows: sunsets, lamplight), or auto (the page reads each photo's light and colour and picks the grade that suits it; a collage gets one shared grade). Use auto unless you have a reason; when you choose one yourself, say why in the note.
 Vary it: use at least 5 different layouts and no layout more than twice; pick layouts for what each photo suits. Each slide: layout, photos, edit, word (one punchy word, max 10 letters), caption (max 6 words), note (one sentence: why these frames and this edit, naming what you see).
 Reply with ONLY JSON: {"title":"2-4 word story title","slides":[{"layout":"","photos":[],"edit":"","word":"","caption":"","note":""}]}`;
@@ -934,19 +1385,21 @@ function faceOf(n,im=IMG[n-1]){if(FACE.has(im))return FACE.get(im);const w=96,h=
 const dated=()=>MINE||ARCH[A].timeline!==false;   // the Jaisalmer set's dates are upload dates, not when the photos were taken
 /* the fast cut wants every photo of the set, not just the picks: EXTRA holds the rest (opened by scan.js, smaller), only for the reel */
 let EXTRA={imgs:IMG,list:[],meta:[]};
-const RIMG=()=>CUTSTYLE==='beat'&&EXTRA.imgs===IMG&&EXTRA.list.length?IMG.concat(EXTRA.list):IMG,RMETA=i=>i<IMG.length?META[i]:EXTRA.meta[i-IMG.length];
-async function extras(){if(CUTSTYLE!=='beat'||!MINE||EXTRA.imgs===IMG&&EXTRA.done||!window.ASScan||!ASScan.more)return;
+const RIMG=()=>CUTSTYLE==='beat'&&!hasVideo()&&EXTRA.imgs===IMG&&EXTRA.list.length?IMG.concat(EXTRA.list):IMG,RMETA=i=>i<IMG.length?META[i]:EXTRA.meta[i-IMG.length];
+const RMEDIA=i=>i<MEDIA.length?MEDIA[i]:{kind:'photo',img:EXTRA.list[i-IMG.length],meta:EXTRA.meta[i-IMG.length]};
+async function extras(){if(CUTSTYLE!=='beat'||hasVideo()||!MINE||EXTRA.imgs===IMG&&EXTRA.done||!window.ASScan||!ASScan.more)return;
   EXTRA={imgs:IMG,list:[],meta:[],done:true};const r=await ASScan.more(60-IMG.length,(i,n)=>rov(`Opening the rest of this set for the fast cut… ${i} of ${n}`,.02+.2*i/n));
   if(r&&EXTRA.imgs===IMG){EXTRA.list=r.imgs;EXTRA.meta=r.meta}}
-const reelPhotos=()=>RIMG().map((im,i)=>{const m=RMETA(i);return {w:im.width,h:im.height,focus:centreOf(i+1,im),face:faceOf(i+1,im),...stats(i+1,im),...(dated()&&m?{t:m.t,day:m.day,hour:m.hour}:{})}});
-function reelCredit(){if(MINE)return PURE?'Your own photos, as they were taken. Music synthesised in code.':'Your own photos, edited on your device. Music synthesised in code.';const names=[...new Set(CREDITS.map(c=>c.author))];
+const reelPhotos=()=>RIMG().map((im,i)=>{const m=RMETA(i),md=RMEDIA(i);return {w:im.width,h:im.height,focus:centreOf(i+1,im),face:faceOf(i+1,im),...stats(i+1,im),...(dated()&&m?{t:m.t,day:m.day,hour:m.hour}:{}),...(md&&md.kind==='video'?{kind:'video',dur:md.dur,trimStart:md.trimStart,trimLen:md.trimLen,hasAudio:md.hasAudio}:{})}});
+function reelCredit(){if(MINE)return PURE?'Your own photos, as they were taken. Music synthesised in code.':'Made from your real moments on this device. Music synthesised in code.';const names=[...new Set(CREDITS.map(c=>c.author))];
   return names.length?`Photos: ${A==='apollo'?'NASA (public domain)':`Wikimedia Commons (CC BY / CC BY-SA): ${names.join(', ')}`}. Music synthesised in code.`:'Photos: the Kodak PhotoCD test images. Music synthesised in code.'}
 /* what the reel says: the model's story (Let AI write it), your lines (Tell it my story), or the automatic one (Just make it);
    an example set's first cut is its saved reel. CUT > 0 is a remix: different picks and look. */
-function reelSpec(){if(MODE==='ai'&&REELSPEC&&REELSPEC.imgs===IMG)return REELSPEC.spec;
-  if(!MINE&&!CUT&&!TALE&&MODE==='auto'&&!$('#place').value.trim()){if(A==='jaisalmer'&&CUTSTYLE==='story')return ReelPlan.JAISALMER;if(A==='apollo')return ReelPlan.APOLLO}
-  return ReelPlan.auto(reelPhotos(),{place:placeName(),title:MINE?(LASTO.title||''):'',word:MINE?(LASTO.word||''):'',lines:MODE==='mine'?LINES:null,seed:CUT,tale:TALE})}
-let making=false;
+function reelSpec(o={}){if(MODE==='ai'&&REELSPEC&&REELSPEC.imgs===IMG&&!o.sections)return REELSPEC.spec;
+  if(!MINE&&!CUT&&!TALE&&MODE==='auto'&&!$('#place').value.trim()&&!DUR_TARGET&&REEL_TPL==='classic'&&!CUSTOM_ORDER&&!REMOVED.length&&!hasVideo()){
+    if(A==='jaisalmer'&&CUTSTYLE==='story')return ReelPlan.JAISALMER;if(A==='apollo')return ReelPlan.APOLLO}
+  return ReelPlan.auto(reelPhotos(),{place:placeName(),title:MINE?(LASTO.title||''):'',word:MINE?(LASTO.word||''):'',lines:MODE==='mine'?LINES:null,seed:CUT,tale:TALE,customOrder:CUSTOM_ORDER,...o})}
+let making=0;
 const STEP={tanpura:'the beat',open:'the opening',walk:'setting out',bazaar:'the busy part',fort:'the echoes',still:'a quiet moment',sand:'the wind',build:'the build-up',drop:'the drop',night:'the ending',reverb:'the room sound',master:'the final mix'};
 function rov(t,f){$('#reelov').hidden=!t;if(t)$('#reelbig').hidden=true;if(!t)return;$('#reelovt').textContent=t;$('#reelovb').parentNode.hidden=f==null;if(f!=null)$('#reelovb').style.width=Math.round(f*100)+'%'}
 /* the seek bar: SEEKT is where the reel is (playing or paused); dragging moves the picture and the sound together */
@@ -954,50 +1407,96 @@ let SEEKT=0,dragging=false;const mmss=t=>`${Math.floor(t/60)}:${String(Math.floo
 const rprog=t=>{const sk=$('#reelseek');if(!REEL){sk.value=0;sk.style.setProperty('--p','0%');return}const e=REEL.R.music.end,q=Math.min(1,Math.max(0,t/e));if(!dragging)sk.value=Math.round(1000*q);sk.style.setProperty('--p',(100*sk.value/1000).toFixed(1)+'%');
   $('#seekt').textContent=mmss(Math.min(e,Math.max(0,t)));$('#seekd').textContent=mmss(e)};
 $('#reelseek').addEventListener('input',()=>{if(!REEL||$('#reelsave').disabled)return;dragging=true;const t=$('#reelseek').value/1000*REEL.R.music.end;SEEKT=t;rprog(t);
-  if(reeling){if(!Film.seek(t)){reeling.abort();setTimeout(()=>playReel(),80)}}else Film.draw($('#reelc').getContext('2d'),REEL.R,t)});
+  if(reeling){if(!Film.seek(t)){reeling.abort();setTimeout(()=>playReel(),80)}}else Film.seekPreview($('#reelc'),REEL.R,t)});
 $('#reelseek').addEventListener('change',()=>{dragging=false});
 $('#reelseek').addEventListener('pointerup',()=>{dragging=false});
 let RGEN=0;   // new photos: a reel still being made for the old ones is dropped when it finishes
 function resetReel(){RGEN++;if(reeling)reeling.abort();REEL=null;REELSPEC=null;SEEKT=0;$('#reelbig').hidden=true;$('#seekbar').hidden=true;$('#reelsave').hidden=true;rprog(0);$('#reelmake').textContent='▶ Play reel';rstat('');
   $('#reelc').getContext('2d').clearRect(0,0,1080,1920)}
-async function makeReel(){making=true;try{return await makeReel0()}finally{making=false}}
-async function makeReel0(){const gen=RGEN;rov('Getting the photos ready…',.02);await paint();await extras();const RI=RIMG();
-  const spec=reelSpec(),plan=ReelPlan.build(spec,reelPhotos(),{credit:reelCredit(),cut:CUTSTYLE,pure:PURE});plan.image=n=>RI[n-1];
-  const tr=trackNow(plan),mood=tr.style,key=`${tr.id}|${tr.bpm}|${plan.sections.join()}|${JSON.stringify(tr.tune||null)}`;
-  if(!MUSIC[key])MUSIC[key]=await Music.score(plan.sections,{track:tr,onStep:(k,i,n)=>rov(`Writing “${tr.name}” (${Music.MOODS[mood].label.toLowerCase()}): ${STEP[k]||k}…`,.05+.65*i/n)});
-  rov(PURE?'Framing the photos…':'Editing the photos…',.7);await paint();const R=await Film.prepare(plan,MUSIC[key],{onStep:(i,n)=>rov(`${PURE?'Framing':'Editing'} the photos… ${i} of ${n}`,.7+.3*i/n)});
-  if(gen!==RGEN)return REEL;REEL={R,imgs:IMG,spec,mood,track:tr,file:null};rov(null);$('#reelstage').classList.remove('sheet');markMood();Film.draw($('#reelc').getContext('2d'),R,0.6);SEEKT=0;$('#reelbig').hidden=false;$('#seekbar').hidden=false;rprog(0);tab(TAB);
-  rstat(`“${spec.title}”: ${Math.round(R.music.end)} s, cut to “${tr.name}” (${Music.MOODS[mood].label.toLowerCase()}). Press ▶ to play it.`);return REEL}
+async function makeReel(){making++;try{return await makeReel0()}finally{making--;if(!making&&WANT_RECUT){const q=WANT_RECUT;WANT_RECUT=null;recut(q.remix,q.play,q.rebuildStory)}}}
+async function makeReel0(){const gen=RGEN;rov('Getting the media ready…',.02);await paint();await extras();const RI=RIMG(),RP=reelPhotos();
+  const baseSpec=reelSpec();
+  let tr=trackNow(baseSpec),spec=baseSpec;
+  if(CUTSTYLE!=='clips'&&DUR_TARGET>0){
+    const dp=ReelPlan.planForDuration(RI.length,DUR_TARGET,tr.bpm,CUTSTYLE);
+    spec=reelSpec({sections:dp.sections,lens:dp.lens,bpm:dp.bpm,photoLimit:dp.photoLimit});
+    tr={...tr,bpm:dp.bpm};
+  }
+  const plan=ReelPlan.build(spec,RP,{credit:reelCredit(),cut:CUTSTYLE,pure:PURE,template:REEL_TPL,customOrder:CUSTOM_ORDER});
+  plan.image=n=>{const md=RMEDIA(n-1);return md&&md.kind==='video'?{kind:'video',video:md.video,thumb:md.img,hasAudio:md.hasAudio,trimStart:md.trimStart,trimLen:md.trimLen}:RI[n-1]};
+  let musicObj=null;
+  const mood=tr.style;
+  if(CUTSTYLE==='clips'&&plan.naturalSec){
+    if(VAUDIO==='original'){
+      musicObj={beat:0.5,bpm:120,end:plan.naturalSec,fade:1.0,hits:[],gate:null,drop:null,silent:true,at:(b,beat=0)=>(b*4+beat)*0.5};
+      tr={id:'original-audio',name:'Original clip audio',style:mood,bpm:120};
+    }else{
+      const dp=ReelPlan.planForDuration(RI.length,Math.max(15,Math.round(plan.naturalSec)),tr.bpm,'story');
+      const secBpm=Math.max(70,Math.min(142,Math.round(dp.sections.reduce((a,k)=>a+(dp.lens&&dp.lens[k]||Folk.LEN[k]),0)*240/plan.naturalSec)));
+      const tr2={...tr,bpm:secBpm},key=`clips|${tr2.id}|${tr2.bpm}|${dp.sections.join()}|${JSON.stringify(dp.lens||null)}`;
+      if(!MUSIC[key]){
+        const sc=await Music.score(dp.sections,{track:tr2,lens:dp.lens,onStep:(k,i,n)=>rov(`Writing “${tr.name}” (${Music.MOODS[mood].label.toLowerCase()}): ${STEP[k]||k}…`,.05+.65*i/n)});
+        sc.end=plan.naturalSec;MUSIC[key]=sc;
+      }
+      musicObj=MUSIC[key];
+    }
+  }else{
+    const key=`${tr.id}|${spec.bpm||tr.bpm}|${plan.sections.join()}|${JSON.stringify(plan.lens||null)}|${JSON.stringify(tr.tune||null)}`;
+    if(!MUSIC[key])MUSIC[key]=await Music.score(plan.sections,{track:tr,lens:plan.lens,onStep:(k,i,n)=>rov(`Writing “${tr.name}” (${Music.MOODS[mood].label.toLowerCase()}): ${STEP[k]||k}…`,.05+.65*i/n)});
+    musicObj=MUSIC[key];
+  }
+  if(gen!==RGEN)return REEL;rov(PURE?'Framing the shots…':'Preparing the reel…',.7);await paint();
+  const R=await Film.prepare(plan,musicObj,{onStep:(i,n)=>rov(`${PURE?'Framing':'Preparing'} frames… ${i} of ${n}`,.7+.3*i/n)});
+  if(gen!==RGEN)return REEL;REEL={R,imgs:IMG,spec,mood,track:tr,file:null};rov(null);$('#reelstage').classList.remove('sheet');markMood();Film.seekPreview($('#reelc'),R,0.6);SEEKT=0;$('#reelbig').hidden=false;$('#seekbar').hidden=false;rprog(0);tab(TAB);
+  rstat(`“${spec.title}”: ${Math.round(R.music.end)} s${musicObj.silent?' (original clip audio)':`, cut to “${tr.name}” (${Music.MOODS[mood].label.toLowerCase()})`}. Press ▶ to play it.`);return REEL}
 /* which track: the one you chose, the one a remix moved to, the plan's own (a saved reel's style, or a tune the model wrote), or the best for the photos */
 function trackNow(plan){const id=TRACK||TRACKCUT;if(id&&Music.track(id))return Music.track(id);
   if(plan.mood&&plan.tune)return {id:'model',name:`a tune ${who()==='Claude'?'Claude':'the model'} wrote`,style:plan.mood,bpm:plan.bpm||Music.MOODS[plan.mood].bpm,tune:plan.tune};
   if(plan.mood&&!MINE&&!CUT)return Music.firstOf(plan.mood);
   return Music.trackFor(reelPhotos(),0)}
 async function playReel(o={}){const ctl=new AbortController();reeling=ctl;$('#reelmake').textContent='❚❚ Pause';$('#reelbig').hidden=true;if(SEEKT>=REEL.R.music.end-0.3)SEEKT=0;const from=SEEKT;rprog(from);
-  const tn=REEL.spec.tune?Music.tuneOf(REEL.spec.tune,REEL.mood):null;rstat(`Playing “${REEL.spec.title}” to “${REEL.track.name}” (${Music.MOODS[REEL.mood].label.toLowerCase()}${tn&&tn.custom&&REEL.track.id==='model'?`, in ${tn.key} ${tn.scale}`:''}). Can't hear it? Turn the volume up.`);
-  try{await Film.play($('#reelc'),REEL.R,{signal:ctl.signal,from,auto:!!o.auto,onTime:t=>{if(reeling===ctl&&!dragging)SEEKT=t;rprog(SEEKT)}})}finally{if(reeling===ctl){reeling=null;$('#reelmake').textContent='▶ Play reel';if(REEL&&!making)$('#reelbig').hidden=false;if(ctl.signal.aborted&&REEL&&SEEKT<REEL.R.music.end-0.3)rstat(`Paused at ${mmss(SEEKT)}. ▶ carries on from there.`)}}}
+  const tn=REEL.spec.tune?Music.tuneOf(REEL.spec.tune,REEL.mood):null;
+  const snd=REEL.R.music.silent?'original clip audio':`“${REEL.track.name}” (${Music.MOODS[REEL.mood].label.toLowerCase()}${tn&&tn.custom&&REEL.track.id==='model'?`, in ${tn.key} ${tn.scale}`:''})`;
+  rstat(`Playing “${REEL.spec.title}” · ${snd}. Can't hear it? Turn the volume up.`);
+  try{await Film.play($('#reelc'),REEL.R,{signal:ctl.signal,from,auto:!!o.auto,audioMode:hasVideo()?VAUDIO:'music',onTime:t=>{if(reeling===ctl&&!dragging)SEEKT=t;rprog(SEEKT)}})}
+  finally{if(reeling===ctl){reeling=null;$('#reelmake').textContent='▶ Play reel';if(REEL&&!making)$('#reelbig').hidden=false;if(ctl.signal.aborted&&REEL&&SEEKT<REEL.R.music.end-0.3)rstat(`Paused at ${mmss(SEEKT)}. ▶ carries on from there.`)}}}
 const reelTitle=()=>REEL?`${REEL.spec.title}${REEL.spec.logline?': '+REEL.spec.logline:''}`:'';
 async function playOrStop(){if(reeling){reeling.abort();return}if(making||rbusy||$('#reelsave').disabled)return;Film.unlock();
-  try{if(!REEL||REEL.imgs!==IMG)await makeReel();await playReel();rstat(`“${REEL.spec.title}”: ${Math.round(REEL.R.music.end)} s. Save reel keeps it as one video with its music.`)}
+  try{if(!REEL||REEL.imgs!==IMG)await makeReel();await playReel();rstat(`“${REEL.spec.title}”: ${Math.round(REEL.R.music.end)} s. Save reel keeps it as one video with its audio.`)}
   catch(e){console.error(e);rov(null);rstat('Could not make the reel in this browser: '+(e&&e.message||e),true)}}
 $('#reelmake').addEventListener('click',playOrStop);$('#reelbig').addEventListener('click',playOrStop);$('#reelc').addEventListener('click',()=>{if(REEL&&!making)playOrStop()});
-/* the music library: a style row, the tracks of the style playing, and the cut. Choosing any of them remakes the reel and plays it. */
+/* duration presets, reel templates, music library, pace, and clip audio */
+Object.entries(ReelPlan.DURATIONS).forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.d=k;b.textContent=l;$('#durs').append(b)});
+Object.entries(ReelPlan.REEL_TEMPLATES).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.dataset.rt=k;b.textContent=t.name;b.title=t.desc;$('#rtpls').append(b)});
 Object.entries(Music.MOODS).forEach(([k,m])=>{const b=document.createElement('button');b.type='button';b.dataset.m=k;b.textContent=m.label;$('#moods').append(b)});
-Object.entries(ReelPlan.CUTS).forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.c=k;b.textContent=l;$('#cuts').append(b)});
+Object.entries({...ReelPlan.CUTS,clips:'Natural clips'}).forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.c=k;b.textContent=l;$('#cuts').append(b)});
+[['music','Music only'],['duck','Music + Clips (ducked)'],['original','Original clip audio']].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.dataset.va=k;b.textContent=l;$('#vaudio').append(b)});
 function markMood(){const cur=REEL&&REEL.track,style=TRACK?Music.track(TRACK).style:'';
-  document.querySelectorAll('#moods button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.m===style));if(!b.dataset.m)b.textContent=!TRACK&&cur?`Auto (${cur.name})`:'Auto'});
-  const tr=$('#tracks');tr.querySelectorAll('button').forEach(b=>b.remove());const st=cur?cur.style:style;
+  document.querySelectorAll('#durs button').forEach(b=>b.setAttribute('aria-pressed',String((Number(b.dataset.d)||0)===DUR_TARGET)));
+  $('#durs').hidden=CUTSTYLE==='clips';
+  $('#rtpls').hidden=PURE;
+  document.querySelectorAll('#rtpls button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rt===REEL_TPL)));
+  document.querySelectorAll('#moods button').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.m===style));if(!b.dataset.m)b.textContent=!TRACK&&cur&&cur.id!=='original-audio'?`Auto (${cur.name})`:'Auto'});
+  const tr=$('#tracks');tr.querySelectorAll('button').forEach(b=>b.remove());const st=cur&&cur.id!=='original-audio'?cur.style:style;
   Music.TRACKS.filter(t=>t.style===st).forEach(t=>{const b=document.createElement('button');b.type='button';b.dataset.t=t.id;b.textContent=t.name;b.title=t.about;b.setAttribute('aria-pressed',String(!!cur&&cur.id===t.id));tr.append(b)});
-  tr.hidden=!tr.querySelector('button');
-  document.querySelectorAll('#cuts button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===CUTSTYLE)));
-  const tl=$('#tales');tl.querySelectorAll('button').forEach(b=>b.remove());const now=REEL&&REEL.spec.tale;tl.hidden=PURE||MODE!=='auto';
-  const dz=reelPhotos().filter(p=>p.t).length>=Math.max(3,N*.6);
+  tr.hidden=!tr.querySelector('button')||(CUTSTYLE==='clips'&&VAUDIO==='original');
+  document.querySelectorAll('#cuts button').forEach(b=>{if(b.dataset.c==='clips')b.hidden=!hasVideo();b.setAttribute('aria-pressed',String(b.dataset.c===CUTSTYLE))});
+  const hv=hasVideo();$('#vaudio').hidden=!hv;
+  if(hv)document.querySelectorAll('#vaudio button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.va===VAUDIO)));
+  $('#moods').hidden=$('#tales').hidden&&false;
+  const tl=$('#tales');tl.querySelectorAll('button').forEach(b=>b.remove());tl.hidden=PURE||MODE!=='auto'||CUTSTYLE==='clips';const now=REEL&&REEL.spec.tale;
+  const dz=!CUSTOM_ORDER&&reelPhotos().filter(p=>p.t).length>=Math.max(3,N*.6);
   [...(dz?[['dates','Dates only']]:[]),...Object.entries(ReelPlan.TALES).map(([k,t])=>[k,t.name])].forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.dataset.w=k;b.textContent=n;b.setAttribute('aria-pressed',String(now===k));tl.append(b)})}
-async function remake(){if(!REEL)return;Film.unlock();await new Promise(r=>setTimeout(r,50));try{REEL=null;await makeReel();await playReel()}catch(e){console.error(e);rov(null);rstat('Could not make that here.',true)}}
-const musicBusy=()=>rbusy||making||$('#reelsave').disabled;
+async function remake(){if(!IMG.length||rbusy)return;Film.unlock();await recut(false,true,false)}
+const musicBusy=()=>rbusy||$('#reelsave').disabled;
 $('#music').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||musicBusy())return;if(reeling)reeling.abort();
-  if(b.dataset.m!==undefined){const m=b.dataset.m;TRACK=m?(REEL&&REEL.track.style===m&&Music.track(REEL.track.id)?REEL.track.id:Music.firstOf(m).id):'';TRACKCUT=''}
-  else if(b.dataset.t)TRACK=b.dataset.t;else if(b.dataset.c)CUTSTYLE=b.dataset.c;else if(b.dataset.w){TALE=b.dataset.w;if(MODE!=='auto'){MODE='auto';selMode('auto')}}else return;
+  if(b.dataset.d!==undefined){DUR_TARGET=Number(b.dataset.d)||0}
+  else if(b.dataset.rt){REEL_TPL=b.dataset.rt}
+  else if(b.dataset.va){VAUDIO=b.dataset.va}
+  else if(b.dataset.m!==undefined){const m=b.dataset.m;TRACK=m?(REEL&&REEL.track.style===m&&Music.track(REEL.track.id)?REEL.track.id:Music.firstOf(m).id):'';TRACKCUT='';if(VAUDIO==='original'&&CUTSTYLE==='clips')VAUDIO='duck'}
+  else if(b.dataset.t){TRACK=b.dataset.t;if(VAUDIO==='original'&&CUTSTYLE==='clips')VAUDIO='duck'}
+  else if(b.dataset.c){CUTSTYLE=b.dataset.c}
+  else if(b.dataset.w){TALE=b.dataset.w;if(MODE!=='auto'){MODE='auto';selMode('auto')}}else return;
   markMood();await remake()});
 markMood();
 $('#reelai').addEventListener('click',async()=>{if(rbusy){rbusy.abort();return}if(making)return;if(reeling)reeling.abort();Film.unlock();rbusy=new AbortController();const btn=$('#reelai'),lab=btn.querySelector('b').textContent;btn.querySelector('b').textContent='■ Stop';
@@ -1009,7 +1508,7 @@ $('#reelai').addEventListener('click',async()=>{if(rbusy){rbusy.abort();return}i
 $('#reelsave').addEventListener('click',async()=>{if(!REEL||reeling)return;const btn=$('#reelsave');let file=REEL.file;
   if(!file){Film.unlock();btn.disabled=true;$('#reelmake').disabled=$('#remix').disabled=$('#reelseek').disabled=true;$('#reelbig').hidden=true;rov(null);rprog(0);$('#reelrec').hidden=false;$('#screen').scrollIntoView({behavior:'smooth',block:'nearest'});
     rstat('Recording the reel as it plays, with its sound. Keep this page open and in front until it finishes.');const end=Math.round(REEL.R.music.end);
-    try{const out=await Film.play($('#reelc'),REEL.R,{record:true,onTime:t=>{const s=`${Math.max(0,Math.min(end,Math.round(t)))} / ${end} s`;$('#reelrec span').textContent=s;btn.textContent=`Recording… ${s}`;rprog(t)}}),mp4=out.type.includes('mp4');
+    try{const out=await Film.play($('#reelc'),REEL.R,{record:true,audioMode:hasVideo()?VAUDIO:'music',onTime:t=>{const s=`${Math.max(0,Math.min(end,Math.round(t)))} / ${end} s`;$('#reelrec span').textContent=s;btn.textContent=`Recording… ${s}`;rprog(t)}}),mp4=out.type.includes('mp4');
       rov('Saving the video…',null);await paint();file=REEL.file=new File([out.blob],`${slug(REEL.spec.title)}-reel.${mp4?'mp4':'webm'}`,{type:mp4?'video/mp4':'video/webm'})}
     catch(_){rstat('This browser cannot record video. Try Chrome, Edge or Safari.',true);return}
     finally{$('#reelrec').hidden=true;rov(null);btn.disabled=$('#reelmake').disabled=$('#remix').disabled=$('#reelseek').disabled=false;btn.textContent='Save reel';SEEKT=0;rprog(0);if(REEL){$('#reelbig').hidden=false;Film.draw($('#reelc').getContext('2d'),REEL.R,0.6)}}}

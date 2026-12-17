@@ -15,6 +15,7 @@
 (function () {
   'use strict';
   const LEN = window.Folk.LEN;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
   const GRADES = {   // con, sat, warm, tint, lift, gamma, shadows, frame vignette (as in reel/jaisalmer_tale.py)
     morning: { con: 1.06, sat: 1.12, warm: 0.45, lift: 0.03, vig: 0.30 },
@@ -37,6 +38,44 @@
     if (n >= 8) return ['open', 'walk', 'bazaar', 'build', 'drop', 'night'];                              // 19 bars, 46 s
     return ['open', 'build', 'drop', 'night'];                                                            // 14 bars, 34 s
   }
+
+  const DURATIONS = { '': 'Auto', '15': '15s', '30': '30s', '45': '45s', '60': '1m', '90': '1:30' };
+  const ARC_LADDER = [
+    { sections: ['open', 'build', 'drop', 'night'], lens: { open: 2, build: 2, drop: 2, night: 1.5 }, bars: 7.5 },
+    { sections: ['open', 'build', 'drop', 'night'], lens: { open: 2, build: 2, drop: 2, night: 2 }, bars: 8 },
+    { sections: ['open', 'walk', 'build', 'drop', 'night'], lens: { open: 2, walk: 2, build: 2, drop: 3, night: 2 }, bars: 11 },
+    { sections: ['open', 'build', 'drop', 'night'], lens: null, bars: 14 },
+    { sections: ['open', 'walk', 'bazaar', 'build', 'drop', 'night'], lens: null, bars: 19 },
+    { sections: ['open', 'walk', 'bazaar', 'fort', 'build', 'drop', 'night'], lens: null, bars: 22 },
+    { sections: ['open', 'walk', 'bazaar', 'fort', 'still', 'sand', 'build', 'drop', 'night'], lens: null, bars: 27 },
+    { sections: ['open', 'walk', 'bazaar', 'fort', 'still', 'sand', 'walk', 'bazaar', 'build', 'drop', 'night'], lens: null, bars: 32 },
+    { sections: ['open', 'walk', 'bazaar', 'fort', 'still', 'sand', 'walk', 'bazaar', 'fort', 'sand', 'build', 'drop', 'night'], lens: null, bars: 38.5 },
+    { sections: ['open', 'walk', 'bazaar', 'fort', 'still', 'sand', 'walk', 'bazaar', 'fort', 'still', 'sand', 'walk', 'bazaar', 'build', 'drop', 'night'], lens: null, bars: 45 },
+  ];
+  function planForDuration(n, targetSec, baseBpm = 100, cut = 'story') {
+    const sec = Number(targetSec) || 0;
+    if (!sec) return { sections: sectionsFor(n), lens: null, bpm: baseBpm, photoLimit: null };
+    let best = ARC_LADDER[0], bestErr = 1e9, bestBpm = baseBpm;
+    const minBpm = Math.max(70, Math.round(baseBpm * 0.78)), maxBpm = Math.min(140, Math.round(baseBpm * (sec <= 20 ? 1.35 : 1.24)));
+    for (const cand of ARC_LADDER) {
+      const idealBpm = clamp(Math.round(cand.bars * 240 / sec), minBpm, maxBpm);
+      const dur = cand.bars * 240 / idealBpm;
+      const err = Math.abs(dur - sec) + Math.abs(idealBpm - baseBpm) * 0.04;
+      if (err < bestErr) { bestErr = err; best = cand; bestBpm = idealBpm }
+    }
+    const photoLimit = cut === 'beat' ? null : sec <= 15 ? Math.min(n, 7) : sec <= 30 ? Math.min(n, 11) : sec <= 45 ? Math.min(n, 16) : null;
+    return { sections: best.sections, lens: best.lens, bpm: bestBpm, photoLimit };
+  }
+
+  const REEL_TEMPLATES = {
+    classic:   { name: 'Classic story',     desc: 'Full-bleed motion, serif captions, beat flashes' },
+    dump:      { name: 'Beat-drop dump',    desc: 'Punch zooms on the beat, minimal timestamps' },
+    film35:    { name: 'Retro 35mm',        desc: 'Warm film frame, subtle gate weave, quartz date' },
+    editorial: { name: 'Minimal editorial', desc: '4:5 gallery mat, smooth fades, clean footer' },
+    collage:   { name: 'Split & strip',     desc: '2-up and 3-up frames synced to the beat' },
+    polaroid:  { name: 'Polaroid board',    desc: 'Tilted prints dropping onto textured paper' },
+    countdown: { name: 'Countdown 5→1',     desc: 'Top highlights counted down into the drop' },
+  };
 
   // what each section is for, how many photos and captions it takes (also what the model is told)
   const ROLE = {
@@ -118,8 +157,14 @@
   };
   // a small seeded random number generator: the same seed gives the same cut, a new seed (Remix) a different one
   function rng(seed) { let s = (Math.imul(seed | 0, 2654435761) >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 } }
-  function assign(photos, sections, seed = 0) {
-    const all = photos.map((_, i) => i + 1), used = new Set(), out = {}, R = seed ? rng(seed) : null, jit = {};
+  function assign(photos, sections, seed = 0, { customOrder = false, allowed = null } = {}) {
+    const all = allowed ? [...allowed] : photos.map((_, i) => i + 1);
+    if (customOrder) {
+      let cur = 0;
+      const nextP = k => Array.from({ length: k }, () => all[(cur++) % all.length]);
+      return sections.map(k => nextP(k === 'open' ? 1 : k === 'drop' ? Math.min(5, Math.max(2, Math.floor(all.length / 3))) : ROLE[k].photos));
+    }
+    const used = new Set(), out = new Array(sections.length), R = seed ? rng(seed) : null, jit = {};
     const sc = (kind, n) => { const k = kind + n; if (!(k in jit)) jit[k] = R ? 0.55 + 0.9 * R() : 1; return SCORE[kind](photos[n - 1]) * jit[k] };
     const pick = (kind, k) => {
       const ranked = [...all].sort((a, b) => sc(kind, b) - sc(kind, a));
@@ -127,10 +172,30 @@
       for (const n of ranked) if (got.length < k && !got.includes(n)) got.push(n);   // too few photos: reuse the best fits
       got.forEach(n => used.add(n)); return got;
     };
-    // the photos that carry the story are chosen first, then the rest
-    const order = ['open', 'build', 'night', 'drop', 'bazaar', 'fort', 'sand', 'walk', 'still'].filter(k => sections.includes(k));
-    for (const k of order) out[k] = pick(k, k === 'open' ? 1 : k === 'drop' ? Math.min(5, Math.max(2, photos.length - used.size)) : ROLE[k].photos);
+    const pri = ['open', 'build', 'night', 'drop', 'bazaar', 'fort', 'sand', 'walk', 'still'];
+    const idxs = sections.map((k, i) => [k, i]).sort((a, b) => pri.indexOf(a[0]) - pri.indexOf(b[0]));
+    for (const [k, i] of idxs) out[i] = pick(k, k === 'open' ? 1 : k === 'drop' ? Math.min(5, Math.max(2, all.length - used.size)) : ROLE[k].photos);
     return out;
+  }
+
+  function topPhotoSubset(photos, limit, { dated = false, customOrder = false } = {}) {
+    if (!limit || limit >= photos.length) return photos.map((_, i) => i + 1);
+    if (customOrder) {
+      return Array.from({ length: limit }, (_, k) => Math.floor(k * photos.length / limit) + 1);
+    }
+    const qual = p => (p.kind === 'video' ? 1.2 : 0) + (p.std || 0) / 70 + 1.5 * (p.sat || 0) + 1.5 * (p.skin || 0) - Math.abs((p.mean || 120) - 125) / 255;
+    const all = photos.map((p, i) => ({ n: i + 1, q: qual(p), t: p.t || 0 }));
+    if (dated) {
+      all.sort((a, b) => a.t - b.t);
+      const picked = [];
+      for (let k = 0; k < limit; k++) {
+        const a = Math.floor(k * all.length / limit), b = Math.max(a + 1, Math.floor((k + 1) * all.length / limit));
+        const best = all.slice(a, b).sort((x, y) => y.q - x.q)[0];
+        if (best) picked.push(best.n);
+      }
+      return picked;
+    }
+    return all.sort((a, b) => b.q - a.q).slice(0, limit).map(x => x.n).sort((a, b) => a - b);
   }
 
   // a short story template that fits any photos: a feeling to find, a search, the payoff on the drop
@@ -190,10 +255,13 @@
      - otherwise: the short story template above (the end card says it is partly made up)
      seed: 0 for the first cut; Remix passes 1, 2, 3… for different photo picks and a different look. */
   // tale: 'dates', one of TALES, or '' (dated photos start on their dates; Remix moves on through the stories)
-  function auto(photos, { place = '', title = '', word = '', lines = null, seed = 0, tale = '' } = {}) {
-    const n = photos.length, sections = sectionsFor(n), by = assign(photos, sections, seed), P = place.trim(), T = title.trim();
-    let secs = sections.map(k => ({ kind: k, photos: by[k] }));
-    const days = [...new Set(photos.map(dayOf).filter(Boolean))].sort(), dated = photos.filter(p => p.t).length >= Math.max(3, n * 0.6);
+  function auto(photos, { place = '', title = '', word = '', lines = null, seed = 0, tale = '', customOrder = false, sections: forcedSections = null, photoLimit = null, lens = null, bpm = null } = {}) {
+    const n = photos.length, sections = forcedSections || sectionsFor(n), P = place.trim(), T = title.trim();
+    const dated = !customOrder && photos.filter(p => p.t).length >= Math.max(3, n * 0.6);
+    const allowed = topPhotoSubset(photos, photoLimit, { dated, customOrder });
+    const by = assign(photos, sections, seed, { customOrder, allowed });
+    let secs = sections.map((k, i) => ({ kind: k, photos: by[i] }));
+    const days = [...new Set(photos.map(dayOf).filter(Boolean))].sort();
     if (dated) {   // the same photos, in the order they were taken
       const ord = secs.flatMap(s => s.photos).sort((a, b) => (photos[a - 1].t || Infinity) - (photos[b - 1].t || Infinity));
       let i = 0; secs = secs.map(s => ({ kind: s.kind, photos: s.photos.map(() => ord[i++]) }));
@@ -204,8 +272,8 @@
       const slots = []; secs.forEach((s, i) => { s.captions = new Array(ROLE[s.kind].caps).fill(''); for (let k = 0; k < ROLE[s.kind].caps; k++) slots.push([i, k]) });
       const use = L.slice(0, slots.length);
       use.forEach((t, i) => { const at = use.length === 1 ? 0 : Math.round(i * (slots.length - 1) / (use.length - 1)), [si, k] = slots[at]; secs[si].captions[k] = t });
-      return { title: P || T || 'My story', word: (P || word || 'THIS ONE').toUpperCase().slice(0, 14), place: P, mood, look, sections: secs,
-               sub: `Told with {n} of your photos, in your own words. The music was made in your browser.` };
+      return { title: P || T || 'My story', word: (P || word || 'THIS ONE').toUpperCase().slice(0, 14), place: P, mood, look, sections: secs, lens, bpm, customOrder, allowed,
+               sub: `Told with {n} of your real moments, in your own words. The music was made in your browser.` };
     }
     const useDates = dated && days.length && (tale === 'dates' || (!tale && !seed));
     if (useDates) {
@@ -219,14 +287,14 @@
         if (s.kind === 'open') { s.captions = [name || full, name ? full : days.length > 1 ? `${span} days` : partOf(photos[s.photos[0] - 1].hour)]; return }
         if (!caps) return;
         const lb = label(photos[s.photos[0] - 1]); if (lb && lb !== shown) { s.captions[0] = lb; shown = lb }
-        if (s.kind === 'night') s.captions[1] = `${n} photos${days.length > 1 ? `, ${span} days` : ''}.`;
+        if (s.kind === 'night') s.captions[1] = `${allowed.length} moments${days.length > 1 ? `, ${span} days` : ''}.`;
       });
       return { tale: 'dates', title: name || (days.length > 1 ? `${first.short}${first.y !== last.y ? ' ' + first.y : ''} – ${last.short} ${last.y}` : full), word: (P || word || (days.length > 1 ? `${span} DAYS` : 'THAT DAY')).toUpperCase().slice(0, 14),
-               place: P, mood, look, sections: secs, sub: `Told with {n} of your photos, in the order they were taken. The music was made in your browser.` };
+               place: P, mood, look, sections: secs, lens, bpm, customOrder, allowed, sub: `Told with {n} real frames, in the order they were taken. The music was made in your browser.` };
     }
     const id = TALES[tale] ? tale : TALE_ORDER[((dated ? seed - 1 : seed) % TALE_ORDER.length + TALE_ORDER.length) % TALE_ORDER.length], tl = TALES[id];
     return {
-      tale: id, title: tl.title(P) || T, word: (P && id === 'search' ? P : tl.word).toUpperCase().slice(0, 14), place: P, mood, look,
+      tale: id, title: tl.title(P) || T, word: (P && id === 'search' ? P : tl.word).toUpperCase().slice(0, 14), place: P, mood, look, lens, bpm, customOrder, allowed,
       sections: (() => { let n = 0; return secs.map(s => ({ ...s, captions: (tl.caps[s.kind] || []).map(f => f(P, f.length > 1 ? ++n : n)) })) })(),
     };
   }
@@ -295,7 +363,6 @@ Reply with ONLY JSON: {"title":"","logline":"one sentence on how the photos are 
   }
 
   // ---------------------------------------------------------------- spec -> shots and captions on the beat
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   function zmax(p) { const ch = p.w / p.h > 9 / 16 ? p.h : p.w * 16 / 9; return clamp(ch / 720, 1.05, 2.8) }   // don't zoom past the photo's resolution
   function moves(p, kind, k, crop, pan = 0.18) {   // camera moves: wide (pan or push), close, closer, tilt, slow push-in; pan: how far a wide photo's frame travels
     if (crop) return cropMoves(p, kind, k, crop);
@@ -341,52 +408,130 @@ Reply with ONLY JSON: {"title":"","logline":"one sentence on how the photos are 
      every two beats elsewhere, walking through all the photos, with fewer words. slow: one photo a bar, slow moves.
      The build keeps its three zooms in every cut: it is what the silent beat and the drop hang on. */
   const CUTS = { story: 'Normal', beat: 'Fast cuts', slow: 'Slow' };
-  function cutShots(kind, bars, cut) {
-    if (cut === 'story' || kind === 'build' || !CUTS[cut]) return SHOTS[kind];
-    const step = cut === 'slow' ? 1 : ['bazaar', 'drop', 'walk'].includes(kind) ? 0.25 : 0.5, out = [];
-    for (let o = 0, j = 0; o < bars - 1e-9; o += step, j++) out.push([o, j, cut === 'slow' ? (j % 2 ? 'wide' : 'push') : (j % 3 === 2 ? 'close' : 'wide')]);
+  function cutShots(kind, bars, cut, template = 'classic') {
+    if (kind === 'build') return SHOTS.build.filter(([o]) => o < bars - 1e-9);
+    if (cut === 'story' && template !== 'dump') return SHOTS[kind].filter(([o]) => o < bars - 1e-9);
+    const step = cut === 'slow' ? 1 : cut === 'beat' ? (['bazaar', 'drop', 'walk'].includes(kind) ? 0.25 : 0.5)
+      : (['bazaar', 'drop', 'fort'].includes(kind) ? 0.5 : 1);
+    const out = [];
+    for (let o = 0, j = 0; o < bars - 1e-9; o += step, j++) {
+      out.push([o, j, cut === 'slow' ? (j % 2 ? 'wide' : 'push') : (j % 3 === 2 ? 'close' : 'wide')]);
+    }
     return out;
+  }
+  function stampLabel(info, n) {
+    if (info && info.day) { const [y, m, d] = info.day.split('-'); return `'${y.slice(2)} ${m} ${d}` }
+    if (info && info.t) { const dt = new Date(info.t); return `'${String(dt.getUTCFullYear()).slice(2)} ${String(dt.getUTCMonth() + 1).padStart(2, '0')} ${String(dt.getUTCDate()).padStart(2, '0')}` }
+    return `#${String(n).padStart(2, '0')}`;
   }
   /* pure: the photos as they are (the claude.ai version): no grades, vignettes or flashes, no captions or big word,
      and a plain end card with the title and the credits */
-  function build(spec, photos, { credit = '', cut = 'story', pure = false } = {}) {
-    const lay = window.Folk.layout(spec.sections.map(s => typeof s === 'string' ? s : s.kind)), total = lay.reduce((a, s) => a + s.bars, 0);
-    const kinds = lay.map(s => s.kind), endAt = total - 2, bar = (b, beat) => [Math.floor(b + 1e-9), beat + (b - Math.floor(b + 1e-9)) * 4];
-    let shots, captions;
-    if (spec.shots) { shots = spec.shots; captions = spec.captions }
-    else {
+  function build(spec, photos, { credit = '', cut = 'story', pure = false, template = 'classic', customOrder = false } = {}) {
+    const tpl = pure || !REEL_TEMPLATES[template] ? 'classic' : template;
+    const allow = Array.isArray(spec.allowed) && spec.allowed.length ? spec.allowed : photos.map((_, i) => i + 1);
+    const keepOrder = !!(customOrder || spec.customOrder);
+    if (cut === 'clips') {
+      const ord = keepOrder ? allow : (photos.filter(p => p.t).length >= photos.length * 0.6
+        ? [...allow].sort((a, b) => (photos[a - 1].t || Infinity) - (photos[b - 1].t || Infinity)) : allow);
+      let t = 0;
+      const shots = ord.map((p, i) => {
+        const info = photos[p - 1] || photos[0];
+        const dur = info.kind === 'video' ? Math.max(0.8, info.trimLen || info.dur || 3) : 2.6;
+        const [c0, c1] = moves(info, i % 2 ? 'push' : 'wide', i, spec.crops && spec.crops[p], 0.14);
+        const shot = { aSec: t, bSec: t + dur, at: [0, 0], p, c0, c1, grade: pure ? 'orig' : (tpl === 'film35' ? 'morning' : 'soft'),
+          stamp: stampLabel(info, p), tilt: ((i % 3) - 1) * 3.5 + (i % 2 ? 1.5 : -1.5),
+          video: info.kind === 'video', trimStart: info.trimStart || 0, trimLen: info.trimLen || dur, clipOffset: 0 };
+        t += dur;
+        return shot;
+      });
+      const endAtSec = t, totalSec = t + 2.4, last = shots[shots.length - 1];
+      return {
+        sections: ['open', 'night'], naturalSec: totalSec, endAtSec, mood: spec.mood || null, tune: spec.tune || null, bpm: spec.bpm || null,
+        grades: GRADES, pure: !!pure, template: tpl, flash: false, shots, captions: [], chapters: [], title: null,
+        end: { atSec: endAtSec, plain: !!pure, bg: { p: last.p, grade: last.grade, c: [0.5, 0.45, 1.1] }, title: spec.title.toUpperCase(),
+               sub: `Made with ${ord.length} clips in order.`, credit },
+      };
+    }
+    const lay = window.Folk.layout(spec.sections.map(s => typeof s === 'string' ? s : s.kind), spec.lens || {}), total = lay.reduce((a, s) => a + s.bars, 0);
+    const nightBars = lay.length && lay[lay.length - 1].kind === 'night' ? lay[lay.length - 1].bars : 4;
+    const kinds = lay.map(s => s.kind), endAt = total - Math.min(2, Math.max(1, nightBars * 0.5)), bar = (b, beat) => [Math.floor(b + 1e-9), beat + (b - Math.floor(b + 1e-9)) * 4];
+    let shots, captions, chapters = [];
+    if (spec.shots) {
+      shots = spec.shots.map((s, i) => ({ ...s, stamp: stampLabel(photos[s.p - 1], s.p), tilt: ((i % 3) - 1) * 3.5 + (i % 2 ? 1.5 : -1.5) }));
+      captions = spec.captions;
+    } else {
       shots = []; captions = [];
-      // the beat cut walks through every photo: the plan's own picks in order first, then the rest
-      const timed = photos.filter(p => p.t).length >= photos.length * 0.6;   // dated photos: every one of them, in the order they were taken
-      const pool = timed ? photos.map((_, i) => i + 1).sort((a, b) => (photos[a - 1].t || Infinity) - (photos[b - 1].t || Infinity))
-        : [...new Set([...spec.sections.flatMap(s => s.photos || []), ...photos.map((_, i) => i + 1)])]; let k = 0;
+      const timed = !keepOrder && photos.filter(p => p.t).length >= photos.length * 0.6;
+      const pool = keepOrder ? allow : timed ? [...allow].sort((a, b) => (photos[a - 1].t || Infinity) - (photos[b - 1].t || Infinity))
+        : [...new Set([...spec.sections.flatMap(s => s.photos || []), ...allow])];
+      let k = 0;
+      const countSpots = lay.filter(L => ['open', 'walk', 'bazaar', 'fort', 'sand', 'build', 'drop'].includes(L.kind)).slice(-5);
       lay.forEach((L, i) => {
-        const s = spec.sections[i], ph = s.photos.length ? s.photos : [1 + (i % photos.length)];
-        for (const [off, j, mv] of cutShots(L.kind, L.bars, cut)) {
-          const p = cut === 'beat' && L.kind !== 'build' ? pool[k++ % pool.length] : ph[j % ph.length], info = photos[p - 1], [c0, c1] = moves(info, mv, shots.length, spec.crops && spec.crops[p], cut === 'beat' ? 0.07 : 0.18);
-          const g0 = L.kind === 'night' ? (info.mean < 95 ? 'night' : 'dawn') : GRADE_OF[L.kind];
-          const grade = spec.look === 'soft' && L.kind !== 'night' ? (L.kind === 'drop' || L.kind === 'build' ? 'sunset' : 'soft') : spec.look === 'bold' && L.kind !== 'night' ? (L.kind === 'build' ? 'sunset' : 'joy') : g0;
-          shots.push({ at: bar(L.bar + off, 0), p, c0, c1, grade });
-        }
-        if (cut !== 'beat' || ['open', 'build', 'night'].includes(L.kind)) (CAPS[L.kind] || []).forEach(([a, b], k) => { const t = s.captions && s.captions[k]; if (t) captions.push({ from: bar(L.bar + a[0], a[1]), to: bar(L.bar + b[0], b[1]), text: t }) });
+        const s = spec.sections[i], ph = s.photos && s.photos.length ? s.photos : [allow[i % allow.length]];
+        const cShots = cutShots(L.kind, L.bars, cut, tpl);
+        cShots.forEach(([off, j, mv], si) => {
+          const p = cut === 'beat' && L.kind !== 'build' ? pool[k++ % pool.length] : ph[j % ph.length];
+          const info = photos[p - 1] || photos[0];
+          const [c0, c1] = moves(info, mv, shots.length, spec.crops && spec.crops[p], cut === 'beat' ? 0.07 : 0.18);
+          let g0 = L.kind === 'night' ? (info.mean < 95 ? 'night' : 'dawn') : GRADE_OF[L.kind];
+          if (tpl === 'film35' && L.kind !== 'night') g0 = L.kind === 'build' || L.kind === 'drop' ? 'sand' : 'morning';
+          const grade = spec.look === 'soft' && L.kind !== 'night' ? (L.kind === 'drop' || L.kind === 'build' ? 'sunset' : 'soft')
+            : spec.look === 'bold' && L.kind !== 'night' ? (L.kind === 'build' ? 'sunset' : 'joy') : g0;
+          const shot = { at: bar(L.bar + off, 0), p, c0, c1, grade, stamp: stampLabel(info, p), tilt: ((shots.length % 3) - 1) * 3.5 + (shots.length % 2 ? 1.5 : -1.5) };
+          if (info.kind === 'video') {
+            shot.video = true;
+            shot.trimStart = info.trimStart || 0;
+            shot.trimLen = info.trimLen || info.dur || 4;
+          }
+          if (tpl === 'collage' && ['walk', 'bazaar', 'fort', 'sand'].includes(L.kind) && si % 2 === 0 && allow.length >= 2) {
+            const p2 = pool[(k + 1) % pool.length] !== p ? pool[(k + 1) % pool.length] : allow[p % allow.length];
+            const p3 = allow.length >= 3 ? allow[(p + 1) % allow.length] : p2;
+            shot.collage = (si % 4 === 0 && allow.length >= 3) ? [p, p2, p3] : [p, p2];
+          }
+          if (tpl === 'countdown' && si === 0) {
+            const ci = countSpots.indexOf(L);
+            if (ci >= 0) chapters.push({ from: bar(L.bar, 0.05), to: bar(L.bar + Math.min(1.5, L.bars), 0), num: String(countSpots.length - ci).padStart(2, '0'), tag: L.kind === 'drop' ? 'THE MOMENT' : L.kind === 'build' ? 'WAIT FOR IT' : L.kind === 'bazaar' ? 'THE ENERGY' : L.kind === 'fort' ? 'THE DETAILS' : 'HIGHLIGHT' });
+          }
+          shots.push(shot);
+        });
+        const allowCap = tpl === 'dump' ? ['open', 'night'].includes(L.kind) : (cut !== 'beat' || ['open', 'build', 'night'].includes(L.kind));
+        if (allowCap) (CAPS[L.kind] || []).forEach(([a, b], ck) => {
+          if (a[0] >= L.bars - 0.1) return;
+          const tb = Math.min(L.bars - 0.05, b[0] + b[1] / 4);
+          const t = s.captions && s.captions[ck];
+          if (t) captions.push({ from: bar(L.bar + a[0], a[1]), to: bar(L.bar + Math.floor(tb), (tb - Math.floor(tb)) * 4), text: t });
+        });
       });
       shots = shots.filter(s => s.at[0] + s.at[1] / 4 < endAt);
+      const vidPos = {};
+      shots.forEach((s, idx) => {
+        if (!s.video) return;
+        const prev = shots[idx - 1];
+        if (prev && prev.video && prev.p === s.p) {
+          const barsSpan = (s.at[0] + s.at[1] / 4) - (prev.at[0] + prev.at[1] / 4);
+          s.clipOffset = ((prev.clipOffset || 0) + barsSpan * 4 * 60 / (spec.bpm || 100)) % Math.max(0.5, s.trimLen);
+        } else {
+          s.clipOffset = vidPos[s.p] || 0;
+          vidPos[s.p] = (s.clipOffset + 1.2) % Math.max(0.5, s.trimLen);
+        }
+      });
     }
     const drop = lay.find(s => s.kind === 'drop'), last = shots[shots.length - 1];
-    const used = new Set(shots.map(s => s.p)).size;
+    const used = new Set(shots.flatMap(s => s.collage || [s.p])).size;
     if (pure) return {
-      sections: kinds, mood: spec.mood || null, tune: spec.tune || null, bpm: spec.bpm || null, grades: GRADES, pure: true, captions: [], title: null,
+      sections: kinds, lens: spec.lens || null, mood: spec.mood || null, tune: spec.tune || null, bpm: spec.bpm || null, grades: GRADES, pure: true, template: 'classic', captions: [], chapters: [], title: null,
       shots: shots.map(s => ({ ...s, grade: 'orig' })),
       end: { at: endAt, plain: true, bg: { p: last.p, grade: 'orig', c: [0.5, 0.5, 1] }, title: spec.title.toUpperCase(),
              sub: `${used} real photos, not edited.${spec.model ? ' Claude chose them, their order and their crops.' : ''} The music was made in your browser.`, credit },
     };
     return {
-      sections: kinds, mood: spec.mood || null, tune: spec.tune || null, grades: GRADES, shots, captions,
-      title: drop ? { from: [drop.bar, 0.02], to: [drop.bar + 1, 0], text: spec.word } : null,
+      sections: kinds, lens: spec.lens || null, mood: spec.mood || null, tune: spec.tune || null, bpm: spec.bpm || null, grades: GRADES, template: tpl, flash: tpl !== 'editorial',
+      shots, captions, chapters,
+      title: drop ? { from: [drop.bar, 0.02], to: [drop.bar + Math.min(1, drop.bars), 0], text: spec.word } : null,
       end: { at: endAt, bg: (spec.end && spec.end.bg) || { p: last.p, grade: last.grade, c: [0.5, 0.45, 1.1] }, title: spec.title.toUpperCase(),
-             sub: spec.sub ? spec.sub.replace('{n}', used) : `A story told with ${used} real photos. The story is partly made up; the music was made in your browser.`, credit },
+             sub: spec.sub ? spec.sub.replace('{n}', used) : `A story told with ${used} real frames. The story is partly made up; the music was made in your browser.`, credit },
     };
   }
 
-  window.ReelPlan = { CUTS, TALES, GRADES, JAISALMER, APOLLO, ROLE, sectionsFor, assign, auto, prompt, fromSpec, build };
+  window.ReelPlan = { CUTS, TALES, GRADES, JAISALMER, APOLLO, ROLE, DURATIONS, REEL_TEMPLATES, sectionsFor, planForDuration, assign, auto, prompt, fromSpec, build };
 })();

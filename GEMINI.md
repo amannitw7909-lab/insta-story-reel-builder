@@ -11,16 +11,16 @@ Before editing, read the matching section of `FEATURES.md` and **only** the rele
 
 | If the request involves… | Read `FEATURES.md` | Inspect these files / symbols |
 |---|---|---|
-| **UI layout, stages, tabs, upload flow, responsive CSS, peek grid** | §3, §10 | `index.html` L1–289 (CSS/DOM), L329–351 (`busyOn`, `peek`, `pickSheet`), L758–828 (`stage`, `tab`, `made`, `useImages`, `direct`, `pickFiles`) |
-| **Story slide layouts, safe zones, sky masks, framing/crops** | §4.1–4.2, §4.4 | `index.html` L410–453 (`K`, `centreOf`, `aim`, `shot`, `wide`, `fitPhoto`, `SAFE_T`/`SAFE_B`), L454–600 (`L`, `LIMIT`, `palette5`, `detailSpot`, `hueOf`), `mask/` |
-| **Colour presets, adaptive grading, auto edit picker** | §4.3 | `index.html` L352–409 (`PRESET`, `ADAPT`, `grade`, `stats`, `pickEdit`, `groupEdit`), `reel/plan.js` L19–31 (`GRADES`), `reel/film.js` L17–31 |
-| **Story player controls, notes, no-AI story planning, Remix** | §4.1, §4.5 | `index.html` L601–623 (`build`, `go`, `orig`, `note`, `tick`), L708–757 (`occasionPlan`, `autoPlan`), L770–813 (`storyPlan`, `recut`, `#remix`), L1029–1070 (`#saved-*`) |
-| **Folder scan, EXIF/GPS/filename dates, bursts, quality filters, moments** | §5.1–5.5 | `scan.js` L1–152 (`scanFiles`, `classify`, `findHome`, `moments`, `pick`), L238–351 (`render`, `open`, `more`, `story`, `run`, `meta`), `scan-worker.js` |
-| **On-device CLIP, aesthetic scoring, scene tags, WebGPU** | §5.6 | `scan.js` L153–236 (`tag`, `pickML`, `look`), `ml/ml-worker.js`, `ml/prompts.json`, `ml/clip-text.json`, `ml/aesthetic-head.json`, `vendor/transformers/README.md`, `tools/build-clip-text.html` |
-| **Browser reel music synthesis, moods, tracks, custom tunes** | §6.1–6.3 | `reel/synth.js`, `reel/folk.js`, `reel/music.js` (`MOODS`, `SCALES`, `TRACKS`, `tuneOf`, `trackFor`, `score`) |
-| **Browser reel video, camera moves, cuts, tales, audio unlock, seek** | §6.1, §6.4–6.5 | `reel/plan.js` (`sectionsFor`, `ROLE`, `TALES`, `CUTS`, `auto`, `moves`, `cropMoves`, `build`), `reel/film.js` (`prepare`, `draw`, `play`, `seek`, `unlock`), `index.html` L922–1006 (`faceOf`, `extras`, `makeReel`, `playReel`, `#reelseek`, `#music`) |
-| **✨ AI direction, prompts, streaming SSE, BYO API, `claude.ai` `PURE` mode** | §3.3, §7 | `index.html` L291–313 (`ON_CLAUDE`, `PURE`, `cap`), L830–920 (`sheet`, `PROMPT`, `clean`, `askModel`, `apiFetch`, `sse`, `showAI`, `#api-*`, `#ask`), L1001–1006 (`#reelai`), `reel/plan.js` L235–295 (`prompt`, `promptPure`, `fromSpec`) |
-| **Exporting slides/ZIP, Save video, Save reel, Beats capture** | §8 | `index.html` L624–693 (`still`, `zipOf`, `#share`, `frameOf`, `recordStory`, `#video`), L1007–1018 (`#reelsave`), `reel/export.js`, `reel/capture.mjs` |
+| **UI layout, stages, mode tabs, tray curation, upload flow, CSS, peek grid** | §3, §10 | `index.html` L1–325 (CSS/DOM), `setWMode`, `stage`, `tab`, `sortable`, `renderTray`, `made`, `useMediaItems`, `useImages`, `inspectVideo`, `direct`, `pickFiles` |
+| **Story slide layouts, safe zones, sky masks, framing/crops** | §4.1–4.2, §4.4 | `index.html` L462–663 (`K`, `centreOf`, `aim`, `shot`, `wide`, `fitPhoto`, `L` including `L.gallery`, `LIMIT`, `palette5`, `detailSpot`, `hueOf`), `mask/` |
+| **Colour presets, adaptive grading, auto edit picker** | §4.3 | `index.html` L404–461 (`PRESET`, `ADAPT`, `grade`, `stats`, `pickEdit`, `groupEdit`), `reel/plan.js` L19–31 (`GRADES`), `reel/film.js` L17–40 |
+| **Story player controls, templates, custom order, notes, Remix** | §4.1, §4.5 | `index.html` L664–754 (`build`, `go`, `orig`, `note`, `tick`), L775–866 (`occasionPlan`, `STORY_TPLS`, `autoPlan`), `storyPlan`, `recut`, `#stpls`, `#remix`, `#saved-*` |
+| **Folder scan, EXIF/GPS/filename dates, bursts, curation in `#mdet`, moments** | §5.1–5.5 | `scan.js` L1–152 (`scanFiles`, `classify`, `findHome`, `moments`, `pick`), L244–482 (`render`, `insertInOrder`, `removePick`, `restoreSkipped`, `open`, `more`, `story`, `run`, `syncFromHost`, `meta`), `scan-worker.js` |
+| **On-device CLIP, aesthetic scoring, scene tags, WebGPU** | §5.6 | `scan.js` L154–237 (`tag`, `pickML`, `look`), `ml/ml-worker.js`, `ml/prompts.json`, `ml/clip-text.json`, `ml/aesthetic-head.json`, `vendor/transformers/README.md`, `tools/build-clip-text.html` |
+| **Browser reel music synthesis, moods, tracks, flexible lens, custom tunes** | §6.1–6.3 | `reel/synth.js`, `reel/folk.js`, `reel/music.js` (`MOODS`, `SCALES`, `TRACKS`, `tuneOf`, `trackFor`, `fitDeg`, `score`) |
+| **Browser reel video/clips, durations, templates, camera moves, cuts, audio** | §6.1, §6.4–6.5 | `reel/plan.js` (`DURATIONS`, `planForDuration`, `REEL_TEMPLATES`, `sectionsFor`, `ROLE`, `TALES`, `CUTS`, `auto`, `moves`, `cropMoves`, `build`), `reel/film.js` (`prepare`, `draw`, `play`, `seek`, `seekPreview`, `syncVideos`, `unlock`), `index.html` L1377–1515 (`faceOf`, `extras`, `makeReel`, `playReel`, `#reelseek`, `#music`) |
+| **✨ AI direction, prompts, streaming SSE, BYO API, `claude.ai` `PURE` mode** | §3.3, §7 | `index.html` L344–364 (`ON_CLAUDE`, `PURE`, `cap`), L1282–1369 (`sheet`, `PROMPT`, `clean`, `askModel`, `apiFetch`, `sse`, `showAI`, `#api-*`, `#ask`), `#reelai`, `reel/plan.js` L280–363 (`prompt`, `promptPure`, `fromSpec`) |
+| **Exporting slides/ZIP, Save video, Save reel, Beats capture** | §8 | `index.html` L686–754 (`still`, `zipOf`, `#share`, `frameOf`, `recordStory`, `#video`), `#reelsave`, `reel/export.js`, `reel/capture.mjs` |
 | **Sample archives, credits, Python reels, TTS, test roll** | §9 | `img/*/credits.json`, `tools/*`, `reel/story_to_reel.py`, `reel/jaisalmer_tale.py`, `reel/tale.py`, `reel/voice.py`, `reel/browser.html` |
 | **Built-in browser AI (`LanguageModel` / Gemini Nano) plans** | — | `plans/browser-ai.md` |
 
@@ -48,8 +48,8 @@ Before editing, read the matching section of `FEATURES.md` and **only** the rele
 ## 5. Verification & Test Hooks
 - **Serve locally:** `python -m http.server 8000` (check headless Playwright at desktop + mobile viewports with zero console/page errors).
 - **JS hooks:**
-  - `window.AS`: `busy`, `paint`, `peek`, `useImages`, `status`, `stage`, `pickEdit`, `stats`, `play`, `plan`, `shot`, `setAdapt`, `photoCount`, `reel`, `reelSpec`, `reelPhotos`
-  - `window.ASScan`: `run`, `meta`, `look`, `more`, `forget`; `window.__scan` (`LIB`, `MOMENTS`, `ms`, `mlDone`, etc.)
+  - `window.AS`: `busy`, `paint`, `peek`, `useImages`, `useMediaItems`, `sortable`, `status`, `stage`, `pickEdit`, `stats`, `play`, `plan`, `shot`, `setAdapt`, `photoCount`, `reel`, `reelSpec`, `reelPhotos`, `setWMode`, `wmode`
+  - `window.ASScan`: `run`, `meta`, `look`, `more`, `syncFromHost`, `forget`; `window.__scan` (`LIB`, `MOMENTS`, `ms`, `mlDone`, etc.)
   - `window.archiveStory()`, `window.ArchiveReel`, `window.AS_ON_CLAUDE`
 - **Mocking ✨ AI without keys:** Open `?api=https://mock.test/anthropic/v1` and intercept with a Playwright route returning streamed Anthropic SSE events (`content_block_delta` / `text_delta`).
 - **Visual inspection:** Render `.slide canvas` elements and `Film.draw(ctx, AS.reel().R, t)` keyframes into contact sheets when modifying visuals or layouts.

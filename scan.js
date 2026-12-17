@@ -114,10 +114,11 @@ function make(kind, items, m, home) {
 
 /* ---- stage 3: within a moment, drop the weak and the repeated, then pick with reasons ---- */
 function pick(mo) {
+  mo.items.forEach((p, idx) => { p._ord = idx });
   const it = mo.items, ms = med(it.map(p => p.sharp)), mc = med(it.map(p => p.colour));
   const skipped = [];
   for (const p of it) {
-    p.why = []; p.drop = null; p.burstN = 0;
+    p.why = []; p.drop = null; p.burstN = 0; p.burstOf = null;
     if (p.lum < 38 || p.dark > .55) p.drop = 'too dark';
     else if (p.bright > .5) p.drop = 'blown out';
     else if (p.sharp < Math.max(40, ms * .06)) p.drop = 'blurry';   // planted blur sits far below the moment's median; soft-but-fine frames don't
@@ -127,7 +128,7 @@ function pick(mo) {
   const ok = it.filter(p => !p.drop); let group = [];
   const clock = p => p.src !== 'file' && !p.nohour, near = (p, q) => clock(p) && clock(q) ? p.t - q.t < 1500 || (p.t - q.t < 4000 && ham(p.hash, q.hash) <= 18) : ham(p.hash, q.hash) <= 12;
   const flush = () => { if (group.length > 1) { const best = group.reduce((a, b) => b.sharp * (1 - b.dark) > a.sharp * (1 - a.dark) ? b : a);
-      for (const p of group) if (p !== best) p.drop = 'burst duplicate'; best.burstN = group.length; best.why.push(`best of a ${group.length}-shot burst`) } group = [] };
+      for (const p of group) if (p !== best) { p.drop = 'burst duplicate'; p.burstOf = best.i } best.burstN = group.length; best.why.push(`best of a ${group.length}-shot burst`) } group = [] };
   for (const p of ok) { const last = group[group.length - 1]; if (last && near(p, last)) group.push(p); else { flush(); group = [p] } }
   flush();
   for (const p of it) if (p.drop) skipped.push(p);
@@ -262,23 +263,124 @@ function render(stats) {
   });
   const det = document.createElement('div'); det.id = 'mdet'; box.append(det);
 }
-function open(k) {
+const DECODED = new Map();
+function insertInOrder(m, p) {
+  const ord = x => (x._ord != null ? x._ord : m.items.indexOf(x));
+  if (!m.customOrder) {
+    const idx = m.picks.findIndex(q => (q.t !== p.t ? q.t > p.t : ord(q) > ord(p)));
+    if (idx >= 0) m.picks.splice(idx, 0, p); else m.picks.push(p);
+    return;
+  }
+  // Even after manual dragging, put a burst duplicate right beside its keeper (or closest earlier neighbor from m.items)
+  if (p.burstOf != null) {
+    const bi = m.picks.findIndex(q => q.i === p.burstOf);
+    if (bi >= 0) {
+      let at = bi + 1;
+      while (at < m.picks.length && m.picks[at].burstOf === p.burstOf && ord(m.picks[at]) < ord(p)) at++;
+      m.picks.splice(at, 0, p);
+      return;
+    }
+  }
+  const myOrd = ord(p), pickedSet = new Set(m.picks);
+  for (let k = myOrd - 1; k >= 0; k--) {
+    const prev = m.items[k];
+    if (pickedSet.has(prev)) { m.picks.splice(m.picks.indexOf(prev) + 1, 0, p); return }
+  }
+  for (let k = myOrd + 1; k < m.items.length; k++) {
+    const nxt = m.items[k];
+    if (pickedSet.has(nxt)) { m.picks.splice(m.picks.indexOf(nxt), 0, p); return }
+  }
+  m.picks.push(p);
+}
+function updateMomentCard(k) {
+  const m = MOMENTS[k], c = document.querySelectorAll('.mcard')[k];
+  if (!m || !c) return;
+  const sm = c.querySelectorAll('small')[1];
+  if (sm) sm.textContent = `${m.picks.length} picked · ${m.skipped.length} skipped${m.tags ? ' · ' + m.tags.map(t => '#' + t).join(' ') : ''}${m.ml ? '' : ' · quick picks'}`;
+}
+function removePick(m, k, p) {
+  if (m.picks.length <= 4) { AS.status('Keep at least 4 photos in the story/reel.', true); return }
+  const idx = m.picks.indexOf(p);
+  if (idx < 0) return;
+  m.picks.splice(idx, 1);
+  p.drop = 'removed by you';
+  if (!m.skipped.includes(p)) m.skipped.push(p);
+  open(k, { keepSkipOpen: true });
+  updateMomentCard(k);
+  if (m === CURRENT) story(m, { syncOnly: true });
+}
+function restoreSkipped(m, k, p) {
+  const was = p.drop;
+  p.drop = null;
+  m.skipped = m.skipped.filter(x => x !== p);
+  p.why = [was === 'burst duplicate' ? 'added from burst duplicate' : 'added back'];
+  insertInOrder(m, p);
+  open(k, { keepSkipOpen: true });
+  updateMomentCard(k);
+  if (m === CURRENT) story(m, { syncOnly: true });
+}
+function open(k, opts = {}) {
   OPEN = k; const m = MOMENTS[k]; document.querySelectorAll('.mcard').forEach((c, i) => c.classList.toggle('on', i === k));
-  const d = $('#mdet'); d.innerHTML = '';
+  const d = $('#mdet'), wasSkipOpen = opts.keepSkipOpen || !!(d.querySelector('.mskip') && d.querySelector('.mskip').open);
+  d.innerHTML = '';
   const top = document.createElement('div'); top.className = 'mtop';
   const t = document.createElement('h3'); t.textContent = `${m.title} · ${m.when}`;
   const go = document.createElement('button'); go.className = 'go'; go.type = 'button'; go.textContent = `Use these ${m.picks.length} photos`;
-  go.addEventListener('click', () => story(m)); top.append(t, go); d.append(top);
+  go.addEventListener('click', () => story(m));
+  top.append(t, go);
+  if (m.customOrder) {
+    const rst = document.createElement('button'); rst.type = 'button'; rst.className = 'mreset'; rst.textContent = 'Reset to date order';
+    rst.addEventListener('click', () => { m.customOrder = false; m.picks.sort((a, b) => (a.t !== b.t ? a.t - b.t : (a._ord || 0) - (b._ord || 0))); open(k); if (m === CURRENT) story(m, { syncOnly: true }) });
+    top.append(rst);
+  }
+  d.append(top);
+  const tip = document.createElement('p'); tip.className = 'mhint'; tip.textContent = 'Drag photos to reorder (left, right, up, down) or click × to remove. Restored burst duplicates slot into the right order.';
+  d.append(tip);
   const g = document.createElement('div'); g.className = 'mgrid';
-  m.picks.forEach(p => { const f = document.createElement('figure'); f.append(tn(p)); const cap = document.createElement('figcaption');
-    cap.textContent = (p.why.length ? p.why.join(' · ') : 'good all round') + (p.tag ? ` · #${p.tag}` : ''); f.title = p.path; f.append(cap); g.append(f) });
+  m.picks.forEach((p, idx) => {
+    const f = document.createElement('figure'); f.className = 'mitem'; f.dataset.pid = String(p.i);
+    const box = document.createElement('div'); box.className = 'mthumb';
+    box.append(tn(p));
+    const num = document.createElement('span'); num.className = 'mord'; num.textContent = String(idx + 1);
+    const drag = document.createElement('button'); drag.type = 'button'; drag.className = 'mdrag'; drag.setAttribute('aria-label', `Reorder photo ${idx + 1}`); drag.title = 'Drag to reorder (or press Space + arrows)'; drag.textContent = '⋮⋮';
+    const rem = document.createElement('button'); rem.type = 'button'; rem.className = 'mrem'; rem.setAttribute('aria-label', `Remove photo ${idx + 1}`); rem.title = 'Remove this photo'; rem.textContent = '×';
+    rem.disabled = m.picks.length <= 4;
+    rem.addEventListener('click', e => { e.stopPropagation(); removePick(m, k, p) });
+    box.append(num, drag, rem);
+    const cap = document.createElement('figcaption');
+    cap.textContent = (p.why.length ? p.why.join(' · ') : 'good all round') + (p.tag ? ` · #${p.tag}` : '');
+    f.title = p.path; f.append(box, cap); g.append(f);
+  });
   d.append(g);
+  if (AS.sortable) {
+    AS.sortable(g, ids => {
+      const byId = new Map(m.picks.map(p => [String(p.i), p]));
+      m.picks = ids.map(id => byId.get(id)).filter(Boolean);
+      m.customOrder = true;
+      g.querySelectorAll('.mord').forEach((el, idx) => { el.textContent = String(idx + 1) });
+      if (!d.querySelector('.mreset')) open(k, { keepSkipOpen: wasSkipOpen });
+      if (m === CURRENT) story(m, { syncOnly: true });
+    }, { handleSel: '.mdrag', itemSel: '.mitem', idAttr: 'pid' });
+  }
   const by = {}; m.skipped.forEach(p => (by[p.drop] = by[p.drop] || []).push(p));
   const sk = document.createElement('details'); sk.className = 'mskip';
+  if (wasSkipOpen) sk.open = true;
   const sum = document.createElement('summary'); sum.textContent = `Skipped ${m.skipped.length}: ` + Object.entries(by).map(([r, a]) => `${a.length} ${r}`).join(', ');
   sk.append(sum);
-  for (const [r, a] of Object.entries(by)) { const h = document.createElement('p'); h.textContent = r; sk.append(h);
-    const s = document.createElement('div'); s.className = 'mgrid small'; a.slice(0, 12).forEach(p => { const f = document.createElement('figure'); f.append(tn(p)); s.append(f) }); sk.append(s) }
+  for (const [r, a] of Object.entries(by)) {
+    const h = document.createElement('p'); h.textContent = `${r} (${a.length})`; sk.append(h);
+    const s = document.createElement('div'); s.className = 'mgrid small';
+    const limit = (r === 'burst duplicate' || r === 'removed by you') ? a.length : 12;
+    a.slice(0, limit).forEach(p => {
+      const f = document.createElement('figure'); f.className = 'mitem-skip';
+      const box = document.createElement('div'); box.className = 'mthumb'; box.append(tn(p));
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'madd';
+      add.textContent = '+ Add'; add.title = r === 'burst duplicate' ? 'Add this burst photo at its exact chronological spot' : 'Add to selected photos';
+      add.addEventListener('click', () => restoreSkipped(m, k, p));
+      box.append(add); f.append(box); s.append(f);
+    });
+    sk.append(s);
+  }
   d.append(sk);
 }
 let CURRENT = null;
@@ -295,26 +397,43 @@ async function more(limit, onStep) {
   // in time order with the picks: the page puts these after its own photos, and the dated plan sorts them all by time
   return { imgs, meta };
 }
-async function story(m) {
+async function decodePick(p) {
+  if (DECODED.has(p.i)) return DECODED.get(p.i);
+  const b = await createImageBitmap(FILES[p.i]), s = Math.min(1, 2048 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+  c.width = Math.round(b.width * s); c.height = Math.round(b.height * s); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close();
+  DECODED.set(p.i, c); return c;
+}
+async function story(m, opts = {}) {
   CURRENT = m;
   if (m.picks.length < 4) {   // never stop at too few: take the set's usable photos, spread through it (up to 24)
     const use = m.items.filter(p => !['too dark', 'blown out', 'blurry'].includes(p.drop)), from = use.length >= 4 ? use : m.items;
     m.picks = from.length <= 24 ? from : Array.from({ length: 24 }, (_, k) => from[Math.floor(k * from.length / 24)]);
   }
-  if (AS.busy) { AS.busy(`Opening ${m.picks.length} photos at full size…`, 0); await AS.paint() } else AS.status(`Opening ${m.picks.length} photos at full size…`);
+  const needDecode = m.picks.some(p => !DECODED.has(p.i));
+  if (!opts.syncOnly && needDecode) {
+    if (AS.busy) { AS.busy(`Opening ${m.picks.length} photos at full size…`, 0); await AS.paint() } else AS.status(`Opening ${m.picks.length} photos at full size…`);
+  }
   const imgs = [], meta = [];
-  for (const p of m.picks) { if (AS.busy) AS.busy(`Opening photos at full size… ${imgs.length + 1} of ${m.picks.length}`, 0.8 * imgs.length / m.picks.length); try { const b = await createImageBitmap(FILES[p.i]), s = Math.min(1, 2048 / Math.max(b.width, b.height)), c = document.createElement('canvas');
-    c.width = Math.round(b.width * s); c.height = Math.round(b.height * s); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close(); imgs.push(c); meta.push(whenOf(p)) } catch (_) {} }
+  for (const p of m.picks) {
+    if (!opts.syncOnly && needDecode && AS.busy) AS.busy(`Opening photos at full size… ${imgs.length + 1} of ${m.picks.length}`, 0.8 * imgs.length / m.picks.length);
+    try { imgs.push(await decodePick(p)); meta.push({ ...whenOf(p), scanId: p.i, label: p.why && p.why[0] }) } catch (_) {}
+  }
   // the mosaic is built from every photo in the moment, using the small previews already in memory
-  const tiles = [];
-  for (const p of m.items.length > 600 ? m.items.filter((_, i) => i % Math.ceil(m.items.length / 600) === 0) : m.items) if (p.thumb) { try { tiles.push(await createImageBitmap(p.thumb)) } catch (_) {} }
+  let tiles = m._tiles;
+  if (!tiles) {
+    tiles = [];
+    for (const p of m.items.length > 600 ? m.items.filter((_, i) => i % Math.ceil(m.items.length / 600) === 0) : m.items) if (p.thumb) { try { tiles.push(await createImageBitmap(p.thumb)) } catch (_) {} }
+    m._tiles = tiles;
+  }
   const word = m.word || (m.kind === 'trip' ? 'AWAY' : m.kind === 'everyday' || m.kind === 'all' ? 'LATELY' : 'THAT DAY');
-  return AS.useImages(imgs, m.kind === 'all' || m.undated ? { meta, tiles, tileCount: m.items.length, fromScan: true } : { fromScan: true, meta, title: `${m.title}, ${fmtD(m.start, { month: 'short', year: 'numeric' })}`, word, tiles, tileCount: m.items.length, moment: m.title });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const payload = m.kind === 'all' || m.undated ? { meta, tiles, tileCount: m.items.length, fromScan: true, syncOnly: !!opts.syncOnly, customOrder: !!m.customOrder, burstCount: m.skipped.filter(x => x.drop === 'burst duplicate').length }
+    : { fromScan: true, meta, title: `${m.title}, ${fmtD(m.start, { month: 'short', year: 'numeric' })}`, word, tiles, tileCount: m.items.length, moment: m.title, syncOnly: !!opts.syncOnly, customOrder: !!m.customOrder, burstCount: m.skipped.filter(x => x.drop === 'burst duplicate').length };
+  return AS.useImages(imgs, payload);
 }
 
 /* ---- entry ---- */
 async function run(fileList) {
+  DECODED.clear();
   FILES = [...fileList].filter(f => IMG_RX.test(f.name));
   if (!FILES.length) { AS.status('No photos found in that folder (JPEG, PNG, WebP).', true); return }
   const t0 = performance.now();
@@ -329,7 +448,8 @@ async function run(fileList) {
       : 'None of these files open here as photos (JPEG, PNG or WebP).', true); return -1;
   }
   if (usable.length <= 30) {   // a small folder: no moments to choose between, use them all, in time order
-    const ph = usable.sort((a, b) => a.t - b.t); await story({ title: '', picks: ph, items: ph, start: ph[0].t, kind: 'all' }); return -1;
+    const ph = usable.sort((a, b) => a.t - b.t); ph.forEach((p, i) => p._ord = i);
+    await story({ title: '', picks: ph, items: ph, skipped: [], start: ph[0].t, kind: 'all' }); return -1;
   }
   MOMENTS = moments(LIB).map(pick);
   if (MOMENTS.length === 1 && MOMENTS[0].kind === 'all') { await story(MOMENTS[0]); return -1 }   // nothing to choose between
@@ -343,9 +463,20 @@ async function run(fileList) {
   if (MOMENTS.length) await story(MOMENTS[0]);   // the page says what came in (or why nothing could); the other sets are listed below
   return MOMENTS.length;
 }
+function syncFromHost(orderedIds, removedIds, customOrder) {
+  const m = CURRENT; if (!m) return;
+  const byId = new Map(m.items.map(p => [p.i, p]));
+  if (removedIds && removedIds.length) {
+    removedIds.forEach(id => { const p = byId.get(id); if (p && !p.drop) { p.drop = 'removed by you'; if (!m.skipped.includes(p)) m.skipped.push(p) } });
+  }
+  m.picks = orderedIds.map(id => byId.get(id)).filter(Boolean);
+  m.customOrder = !!customOrder;
+  const k = MOMENTS.indexOf(m);
+  if (k >= 0) { open(k); updateMomentCard(k) }
+}
 /* dates (and GPS) for a few photos chosen straight into a story: the same worker read, no grouping */
 async function meta(files) { const lib = await scanFiles(files, () => {}); return lib.map(p => ({ ...whenOf(p), gps: p.gps || null })) }
-window.ASScan = { run, meta, look, more, forget: () => { CURRENT = null } };   // the "Choose photos" button sends more than 30 photos here
+window.ASScan = { run, meta, look, more, syncFromHost, forget: () => { CURRENT = null; DECODED.clear() } };   // the "Choose photos" button sends more than 30 photos here
 ['#folder', '#folder2', '#folder3'].forEach(k => { const el = $(k); if (el) el.addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (!f.length) return; if (AS.busy) AS.busy(`Opening ${f.length.toLocaleString()} files…`);
   run(f).catch(err => { console.error(err); AS.status('Could not scan that folder here: ' + (err && err.message || err), true) }).finally(() => { if (AS.busy) AS.busy(); if (AS.peek) AS.peek(null) }) }) });
 })();

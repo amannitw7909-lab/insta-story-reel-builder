@@ -67,25 +67,39 @@
              root: (bar, oct = 0.25) => sa * oct * Math.pow(2, semi(prog[((Math.floor(bar) % 4) + 4) % 4]) / 12) };
   }
 
+  function fitDeg(list, total, close = false) {   // trim/snap a [[deg, beats], ...] phrase to `total` beats
+    const sum = list.reduce((a, x) => a + x[1], 0);
+    if (sum <= total + 1e-6) return list;
+    const out = []; let acc = 0;
+    for (const [d, l] of list) {
+      if (acc >= total - 1e-6) break;
+      const len = Math.min(l, total - acc);
+      out.push([d, len]); acc += len;
+    }
+    if (close && out.length) { out[out.length - 1][0] = 7; if (acc < total) out[out.length - 1][1] += total - acc }
+    return out;
+  }
+
   // the frame every non-folk arrangement fills in; returns what Folk.score() returns
-  async function run(sections, { bpm, seed = 7, onStep }, parts) {
+  async function run(sections, { bpm, seed = 7, onStep, lens = null }, parts) {
     S.reseed(seed);
-    const B = 60 / bpm, at = (b, beat = 0) => (b * 4 + beat) * B, secs = window.Folk.layout(sections), total = secs.reduce((a, s) => a + s.bars, 0), END = at(total);
+    const B = 60 / bpm, at = (b, beat = 0) => (b * 4 + beat) * B, secs = window.Folk.layout(sections, lens || {}), total = secs.reduce((a, s) => a + s.bars, 0), END = at(total);
     const ctx = { B, at, END, total, secs, mix: new S.Mix(END + 1), hits: [], gate: null, drop: null };
     const steps = secs.length + 3; let done = 0;
     const step = async what => { if (onStep) { onStep(what, done++, steps); await new Promise(r => { let d = false; const f = () => { if (!d) { d = true; setTimeout(r, 0) } }; requestAnimationFrame(f); setTimeout(f, 60) }) } };
     await step('tanpura'); if (parts.bed) parts.bed(ctx);
-    for (let i = 0; i < secs.length; i++) { await step(secs[i].kind); const f = parts[secs[i].kind]; if (f) f(ctx, secs[i].bar, secs[i + 1]) }
+    for (let i = 0; i < secs.length; i++) { await step(secs[i].kind); const f = parts[secs[i].kind]; if (f) f(ctx, secs[i].bar, secs[i + 1], secs[i].bars) }
     await step('reverb');
     if (ctx.gate) ctx.mix.gate(ctx.gate[0], ctx.gate[1]);
-    let out = await ctx.mix.render(); const n = Math.floor(END * SR); out = { L: out.L.slice(0, n), R: out.R.slice(0, n) };
-    const fz = Math.floor(2.5 * SR); for (let i = 0; i < fz; i++) { const g = 1 - i / (fz - 1); out.L[n - fz + i] *= g; out.R[n - fz + i] *= g }
+    let out = await ctx.mix.render(); const n = Math.floor(END * SR), fade = Math.min(2.5, Math.max(0.8, END * 0.12)); out = { L: out.L.slice(0, n), R: out.R.slice(0, n) };
+    const fz = Math.min(n, Math.floor(fade * SR)); for (let i = 0; i < fz; i++) { const g = 1 - i / (fz - 1); out.L[n - fz + i] *= g; out.R[n - fz + i] *= g }
     await step('master');
-    const ds = secs.find(s => s.kind === 'drop'); out = S.master(out, ds ? [Math.floor(at(ds.bar) * SR), Math.floor(at(ds.bar + 3) * SR)] : null);
-    return { ...out, beat: B, bpm, end: END, gate: ctx.gate, drop: ctx.drop, hits: ctx.hits, starts: Object.fromEntries(secs.map(s => [s.kind, at(s.bar)])), at };
+    const ds = secs.find(s => s.kind === 'drop'); out = S.master(out, ds ? [Math.floor(at(ds.bar) * SR), Math.floor(at(ds.bar + ds.bars) * SR)] : null);
+    const starts = {}; secs.forEach(s => { if (starts[s.kind] === undefined) starts[s.kind] = at(s.bar) });
+    return { ...out, beat: B, bpm, end: END, fade, gate: ctx.gate, drop: ctx.drop, hits: ctx.hits, starts, at };
   }
-  const dropHits = (c, b0) => { c.drop = c.at(b0); c.hits.push(...[0, 0.5, 1, 1.5, 2, 2.5].map(x => [c.at(b0 + x), [130, 40, 50, 35, 35, 35][x * 2]]), [c.at(b0 + 3), 60]) };
-  const silentBeat = (c, b0) => { c.gate = [c.at(b0 + 2, 3), c.at(b0 + 3)] };
+  const dropHits = (c, b0, nb = 3) => { c.drop = c.at(b0); for (let x = 0; x < nb; x += 0.5) c.hits.push([c.at(b0 + x), x === 0 ? 130 : x === 1 ? 50 : x === 0.5 ? 40 : 35]); c.hits.push([c.at(b0 + nb), 60]) };
+  const silentBeat = (c, b0, bars = 3) => { const ab = b0 + Math.max(0, bars - 1); c.gate = [c.at(ab, 3), c.at(b0 + bars)] };
   function accelerate(c, t0, beats, hit) {   // hits that speed up: half beats, quarter beats, eighths
     for (let t = t0, k = 0; t < t0 + beats * c.B - 1e-6; k++) { const p = (t - t0) / (beats * c.B); hit(t, p, k); t += p < 0.34 ? c.B / 2 : p < 0.67 ? c.B / 4 : c.B / 8 }
   }
@@ -106,28 +120,29 @@
     };
     const brush = (c, b0, bars, g = 0.18) => { for (let k = 0; k < bars; k++) { c.mix.add(c.at(b0 + k, 0), S.kick(0.5), g * 1.6, 0, 0.1); c.mix.add(c.at(b0 + k, 2), S.kick(0.4), g * 1.2, 0, 0.1); [1, 3].forEach(b => c.mix.add(c.at(b0 + k, b), S.snare(0.5, 0.6), g, 0.1, 0.25)); for (let j = 0; j < 8; j++) c.mix.add(c.at(b0 + k, j / 2), S.shaker(j % 2 ? 0.6 : 1), g * 0.9, 0.3, 0.1) } };
     return {
-      open(c, b0) { chords(c, T, b0, 4, 0.10, { cut: 1100, attack: 1.4 }); notesAt(c, T, T.motif, c.at(b0), pno, 0.3, { pan: -0.05 }); notesAt(c, T, T.motif2, c.at(b0 + 2), pno, 0.28, { tail: 2.4 }) },
-      walk(c, b0) { chords(c, T, b0, 2, 0.09, { cut: 1300 }); arp(c, b0, 2, 0.16); for (let j = 0; j < 16; j++) c.mix.add(c.at(b0, j / 2), S.shaker(j % 2 ? 0.5 : 0.8), 0.12, 0.3, 0.1) },
-      bazaar(c, b0) { chords(c, T, b0, 3, 0.10, { cut: 1600 }); arp(c, b0, 3, 0.12, 0.25); brush(c, b0, 3, 0.16); for (let k = 0; k < 3; k++) { c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k), 1.6), 0.3, 0, 0.05); c.mix.add(c.at(b0 + k, 2), S.sub(T.root(b0 + k), 1.4), 0.22, 0, 0.05) }
-        notesAt(c, T, T.fast, c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.16, { oct: 2, pan: 0.2, verb: 0.35, tail: 0.5 }) },
-      fort(c, b0) { chords(c, T, b0, 3, 0.11, { cut: 800, oct: 0.5 }); for (let k = 0; k < 3; k++) c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k, 0.5), 2.2), 0.35, 0, 0.3);
-        notesAt(c, T, T.motif, c.at(b0), pno, 0.26, { verb: 0.5, fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }); notesAt(c, T, T.motif.slice(-3).map((n, i, a) => i === a.length - 1 ? [n[0], 2] : n), c.at(b0 + 2), pno, 0.16, { verb: 0.6, fx: x => S.echo(x, c.B * 0.75, 0.45, 3) }) },
-      still(c, b0) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 6), 0.4, 0.1, 0.5); c.mix.add(c.at(b0 + 1), S.bell(T.sa * 1.5, 5), 0.25, -0.1, 0.5); chords(c, T, b0, 2, 0.07, { cut: 900, attack: 1.5 }) },
-      sand(c, b0, next) { const until = next && next.kind === 'build' ? c.at(next.bar + 2, 3) : c.at(b0 + 4), d = until - c.at(b0), w = S.wind(d, 1);
+      open(c, b0, next, bars = 4) { chords(c, T, b0, Math.round(bars), 0.10, { cut: 1100, attack: bars >= 4 ? 1.4 : 0.7 }); notesAt(c, T, T.motif, c.at(b0), pno, 0.3, { pan: -0.05 }); if (bars >= 4) notesAt(c, T, T.motif2, c.at(b0 + 2), pno, 0.28, { tail: 2.4 }) },
+      walk(c, b0, next, bars = 2) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.09, { cut: 1300 }); arp(c, b0, nb, 0.16); for (let j = 0; j < nb * 8; j++) c.mix.add(c.at(b0, j / 2), S.shaker(j % 2 ? 0.5 : 0.8), 0.12, 0.3, 0.1) },
+      bazaar(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.10, { cut: 1600 }); arp(c, b0, nb, 0.12, 0.25); brush(c, b0, nb, 0.16); for (let k = 0; k < nb; k++) { c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k), 1.6), 0.3, 0, 0.05); c.mix.add(c.at(b0 + k, 2), S.sub(T.root(b0 + k), 1.4), 0.22, 0, 0.05) }
+        notesAt(c, T, fitDeg(T.fast, nb * 4), c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.16, { oct: 2, pan: 0.2, verb: 0.35, tail: 0.5 }) },
+      fort(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.11, { cut: 800, oct: 0.5 }); for (let k = 0; k < nb; k++) c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k, 0.5), 2.2), 0.35, 0, 0.3);
+        notesAt(c, T, T.motif, c.at(b0), pno, 0.26, { verb: 0.5, fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }); if (nb >= 3) notesAt(c, T, T.motif.slice(-3).map((n, i, a) => i === a.length - 1 ? [n[0], 2] : n), c.at(b0 + 2), pno, 0.16, { verb: 0.6, fx: x => S.echo(x, c.B * 0.75, 0.45, 3) }) },
+      still(c, b0, next, bars = 1.5) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 6), 0.4, 0.1, 0.5); if (bars >= 1.5) c.mix.add(c.at(b0 + 1), S.bell(T.sa * 1.5, 5), 0.25, -0.1, 0.5); chords(c, T, b0, Math.ceil(bars), 0.07, { cut: 900, attack: 1.5 }) },
+      sand(c, b0, next, bars = 3.5) { const until = next && next.kind === 'build' ? c.at(next.bar + Math.max(0, next.bars - 1), 3) : c.at(b0 + bars + 0.5), d = Math.max(1, until - c.at(b0)), w = S.wind(d, 1);
         for (let j = 0; j < w.length; j++) { const t = j / SR; w[j] *= t < 3 ? t / 3 : t > d - 4 ? 1 - 0.85 * (t - (d - 4)) / 4 : 1 } c.mix.add(c.at(b0), w, 0.6, 0, 0.05);
-        chords(c, T, b0, 4, 0.06, { cut: 700, attack: 2 }); [0.5, 1.5, 2.5].forEach(b => c.mix.add(c.at(b0 + b), S.kick(0.5), 0.2, 0, 0.2));
-        notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + 2.5, 0.5), pno, 0.1, { verb: 1.1, pan: 0.4, oct: 2 }) },
-      build(c, b0) { notesAt(c, T, T.motif, c.at(b0), pno, 0.36); notesAt(c, T, T.motif.slice(-3), c.at(b0 + 2), pno, 0.4, { oct: 1 });
-        for (let k = 0; k < 3; k++) c.mix.add(c.at(b0 + k), S.pad(T.chord(b0 + k, 1), c.at(1) + 0.6, { cut: 900 + 700 * k }), 0.08 + 0.05 * k, 0, 0.4);
-        c.mix.add(c.at(b0 + 1), S.riser(c.at(1.75) - c.at(0)), 0.12, 0, 0.3);
-        accelerate(c, c.at(b0 + 2), 3, (t, p, k) => c.mix.add(t, k % 2 ? S.snare(0.4 + 0.5 * p, 0.5) : S.kick(0.3 + 0.6 * p), 0.25, 0, 0.2)); silentBeat(c, b0) },
-      drop(c, b0) { dropHits(c, b0); c.mix.add(c.at(b0), S.impact(1), 0.45, 0, 0.4);
-        notesAt(c, T, T.resolve, c.at(b0), pno, 0.6, { pan: -0.1 }); notesAt(c, T, T.resolve, c.at(b0), pno, 0.3, { oct: 2, pan: 0.15 });
-        notesAt(c, T, T.resolve, c.at(b0), (f, d) => S.bell(f, Math.min(2.5, d)), 0.1, { oct: 2, pan: 0.3, verb: 0.4 });
-        chords(c, T, b0, 3, 0.16, { cut: 2400, attack: 0.3 }); brush(c, b0, 3, 0.24);
-        for (let k = 0; k < 3; k++) [0, 2].forEach(b => c.mix.add(c.at(b0 + k, b), S.sub(T.root(b0 + k), 1.5), 0.38, 0, 0.05));
-        c.mix.add(c.at(b0 + 3), S.kick(1), 0.4, 0, 0.3); c.mix.add(c.at(b0 + 3), S.impact(0.6), 0.25, 0, 0.5) },
-      night(c, b0) { chords(c, T, b0, 4, 0.07, { cut: 900, attack: 1.5 }); notesAt(c, T, T.home, c.at(b0), pno, 0.28, { tail: 3.5 }); c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.15, 0.15, 0.6) },
+        chords(c, T, b0, Math.ceil(bars), 0.06, { cut: 700, attack: 2 }); [0.5, 1.5, 2.5].filter(x => x < bars).forEach(b => c.mix.add(c.at(b0 + b), S.kick(0.5), 0.2, 0, 0.2));
+        notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + Math.max(0.5, bars - 1), 0.5), pno, 0.1, { verb: 1.1, pan: 0.4, oct: 2 }) },
+      build(c, b0, next, bars = 3) { const ab = b0 + Math.max(0, bars - 1), nb = Math.max(1, Math.round(bars));
+        if (bars >= 3) notesAt(c, T, T.motif, c.at(b0), pno, 0.36); notesAt(c, T, T.motif.slice(-3), c.at(ab), pno, 0.4, { oct: 1 });
+        for (let k = 0; k < nb; k++) c.mix.add(c.at(b0 + k), S.pad(T.chord(b0 + k, 1), c.at(1) + 0.6, { cut: 900 + 700 * k }), 0.08 + 0.05 * k, 0, 0.4);
+        c.mix.add(c.at(Math.max(b0, ab - 1)), S.riser(c.at(Math.min(1.75, bars - 0.25)) - c.at(0)), 0.12, 0, 0.3);
+        accelerate(c, c.at(ab), 3, (t, p, k) => c.mix.add(t, k % 2 ? S.snare(0.4 + 0.5 * p, 0.5) : S.kick(0.3 + 0.6 * p), 0.25, 0, 0.2)); silentBeat(c, b0, bars) },
+      drop(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)), res = fitDeg(T.resolve, nb * 4, true); dropHits(c, b0, nb); c.mix.add(c.at(b0), S.impact(1), 0.45, 0, 0.4);
+        notesAt(c, T, res, c.at(b0), pno, 0.6, { pan: -0.1 }); notesAt(c, T, res, c.at(b0), pno, 0.3, { oct: 2, pan: 0.15 });
+        notesAt(c, T, res, c.at(b0), (f, d) => S.bell(f, Math.min(2.5, d)), 0.1, { oct: 2, pan: 0.3, verb: 0.4 });
+        chords(c, T, b0, nb, 0.16, { cut: 2400, attack: 0.3 }); brush(c, b0, nb, 0.24);
+        for (let k = 0; k < nb; k++) [0, 2].forEach(b => c.mix.add(c.at(b0 + k, b), S.sub(T.root(b0 + k), 1.5), 0.38, 0, 0.05));
+        c.mix.add(c.at(b0 + nb), S.kick(1), 0.4, 0, 0.3); c.mix.add(c.at(b0 + nb), S.impact(0.6), 0.25, 0, 0.5) },
+      night(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.07, { cut: 900, attack: Math.min(1.5, nb * 0.6) }); notesAt(c, T, fitDeg(T.home, bars * 4, true), c.at(b0), pno, 0.28, { tail: Math.min(3.5, bars * 1.5) }); if (bars >= 2.5) c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.15, 0.15, 0.6) },
     };
   }
 
@@ -150,29 +165,30 @@
     };
     const stabs = (c, b0, bars, g) => { for (let k = 0; k < bars; k++) for (const b of [0.5, 1.5, 2.5, 3.5]) T.chord(b0 + k, 2).forEach((f, i) => c.mix.add(c.at(b0 + k, b), S.synthPluck(f, 0.3, 3500), g, (i - 1) * 0.35, 0.25)) };
     return {
-      open(c, b0) { chords(c, T, b0, 4, 0.08, { cut: 900, attack: 1.2 }); notesAt(c, T, T.motif, c.at(b0), pl, 0.42, { pan: -0.05, verb: 0.35 }); notesAt(c, T, T.motif2, c.at(b0 + 2), pl, 0.4, { tail: 1.5, verb: 0.4 });
-        for (let j = 0; j < 16; j++) c.mix.add(c.at(b0 + 2, j / 2), S.hat(j % 2 ? 0.8 : 0.4), 0.08, 0.3, 0.1) },
-      walk(c, b0) { chords(c, T, b0, 2, 0.08, { cut: 1200 }); drums(c, b0, 2, { kick: 'two', clap: false, hats: 8, g: 0.8 }); bass(c, b0, 2, 0.3, [0, 1.5, 2, 3.5]);
-        for (let k = 0; k < 2; k++) { const ch = T.chord(b0 + k, 2); for (let j = 0; j < 8; j++) c.mix.add(c.at(b0 + k, j / 2), pl(ch[j % 3], 0.4), 0.14, j % 2 ? 0.3 : -0.3, 0.3) } },
-      bazaar(c, b0) { chords(c, T, b0, 3, 0.08, { cut: 1600 }); drums(c, b0, 3, { kick: 'four', hats: 16 }); bass(c, b0, 3); notesAt(c, T, T.fast, c.at(b0), pl, 0.3, { oct: 2, pan: 0.15, tail: 0.2 });
-        if (!edm) stabs(c, b0, 3, 0.05) },
-      fort(c, b0) { chords(c, T, b0, 3, 0.10, { cut: 700, oct: 0.5 }); drums(c, b0, 3, { kick: 'one', hats: 4, g: 0.9 }); for (let k = 0; k < 3; k++) c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k, 0.25), 2.2), 0.3, 0, 0.2);
+      open(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.08, { cut: 900, attack: nb >= 4 ? 1.2 : 0.6 }); notesAt(c, T, T.motif, c.at(b0), pl, 0.42, { pan: -0.05, verb: 0.35 }); if (nb >= 4) { notesAt(c, T, T.motif2, c.at(b0 + 2), pl, 0.4, { tail: 1.5, verb: 0.4 });
+        for (let j = 0; j < 16; j++) c.mix.add(c.at(b0 + 2, j / 2), S.hat(j % 2 ? 0.8 : 0.4), 0.08, 0.3, 0.1) } },
+      walk(c, b0, next, bars = 2) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.08, { cut: 1200 }); drums(c, b0, nb, { kick: 'two', clap: false, hats: 8, g: 0.8 }); bass(c, b0, nb, 0.3, [0, 1.5, 2, 3.5]);
+        for (let k = 0; k < nb; k++) { const ch = T.chord(b0 + k, 2); for (let j = 0; j < 8; j++) c.mix.add(c.at(b0 + k, j / 2), pl(ch[j % 3], 0.4), 0.14, j % 2 ? 0.3 : -0.3, 0.3) } },
+      bazaar(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.08, { cut: 1600 }); drums(c, b0, nb, { kick: 'four', hats: 16 }); bass(c, b0, nb); notesAt(c, T, fitDeg(T.fast, nb * 4), c.at(b0), pl, 0.3, { oct: 2, pan: 0.15, tail: 0.2 });
+        if (!edm) stabs(c, b0, nb, 0.05) },
+      fort(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.10, { cut: 700, oct: 0.5 }); drums(c, b0, nb, { kick: 'one', hats: 4, g: 0.9 }); for (let k = 0; k < nb; k++) c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k, 0.25), 2.2), 0.3, 0, 0.2);
         legato(c, T, T.motif, c.at(b0), 0.16, { hang: 1, cut: 2200, verb: 0.5, fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }) },
-      still(c, b0) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 6), 0.35, 0.1, 0.5); c.mix.add(c.at(b0 + 1), S.bell(T.sa * 1.5, 5), 0.22, -0.1, 0.5); chords(c, T, b0, 2, 0.06, { cut: 800, attack: 1.5 }) },
-      sand(c, b0, next) { const until = next && next.kind === 'build' ? c.at(next.bar + 2, 3) : c.at(b0 + 4), d = until - c.at(b0), w = S.wind(d, 1);
+      still(c, b0, next, bars = 1.5) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 6), 0.35, 0.1, 0.5); if (bars >= 1.5) c.mix.add(c.at(b0 + 1), S.bell(T.sa * 1.5, 5), 0.22, -0.1, 0.5); chords(c, T, b0, Math.ceil(bars), 0.06, { cut: 800, attack: 1.5 }) },
+      sand(c, b0, next, bars = 3.5) { const until = next && next.kind === 'build' ? c.at(next.bar + Math.max(0, next.bars - 1), 3) : c.at(b0 + bars + 0.5), d = Math.max(1, until - c.at(b0)), w = S.wind(d, 1);
         for (let j = 0; j < w.length; j++) { const t = j / SR; w[j] *= t < 3 ? t / 3 : t > d - 4 ? 1 - 0.85 * (t - (d - 4)) / 4 : 1 } c.mix.add(c.at(b0), w, 0.5, 0, 0.05);
-        chords(c, T, b0, 4, 0.06, { cut: 600, attack: 2 }); [0.5, 1.5, 2.5].forEach(b => { c.mix.add(c.at(b0 + b), S.kick(0.8), 0.3, 0, 0.1); c.mix.add(c.at(b0 + b, 0.4), S.kick(0.5), 0.18, 0, 0.1) });
-        notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + 2.5, 0.5), pl, 0.08, { verb: 1.1, pan: 0.4, oct: 2 }) },
-      build(c, b0) { legato(c, T, T.motif, c.at(b0), 0.2, { cut: 2600 }); legato(c, T, T.motif.slice(-3), c.at(b0 + 2), 0.22, { cut: 3000 });
-        drums(c, b0, 2, { kick: 'four', clap: false, hats: 8, g: 0.8 }); bass(c, b0, 2, 0.28, [0, 1, 2, 3]);
-        c.mix.add(c.at(b0 + 1), S.riser(c.at(1.75)), 0.2, 0, 0.3); for (let k = 0; k < 3; k++) c.mix.add(c.at(b0 + k), S.pad(T.chord(b0 + k), c.at(1) + 0.4, { cut: 800 + 900 * k }), 0.07 + 0.04 * k, 0, 0.3);
-        accelerate(c, c.at(b0 + 2), 3, (t, p) => c.mix.add(t, S.snare(0.5 + 0.6 * p, 0.6), 0.22 + 0.15 * p, 0, 0.2)); silentBeat(c, b0) },
-      drop(c, b0) { dropHits(c, b0); c.mix.add(c.at(b0), S.impact(1), 0.5, 0, 0.4); drums(c, b0, 3, { kick: 'four', hats: 8, open: true, g: 1.05 }); bass(c, b0, 3, 0.4);
-        if (edm) { pump(c, b0, 3, 0.2, 3000); legato(c, T, T.resolve, c.at(b0), 0.26, { cut: 4200, oct: 2, hang: 0.5 }) }
-        else { chords(c, T, b0, 3, 0.1, { cut: 2600, attack: 0.05 }); stabs(c, b0, 3, 0.07); notesAt(c, T, T.resolve, c.at(b0), pl, 0.38, { oct: 2, tail: 0.3 }); legato(c, T, T.resolve, c.at(b0), 0.12, { cut: 3600, oct: 1, hang: 0.5 }) }
-        notesAt(c, T, T.resolve, c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.08, { oct: 2, pan: 0.3, verb: 0.4 });
-        c.mix.add(c.at(b0 + 3), S.kick(1), 0.5, 0, 0.2); c.mix.add(c.at(b0 + 3), S.impact(0.6), 0.3, 0, 0.5) },
-      night(c, b0) { chords(c, T, b0, 4, 0.07, { cut: 800, attack: 1.5 }); notesAt(c, T, T.home, c.at(b0), (f, d) => S.piano(f, d), 0.26, { tail: 3.5 }); c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.12, 0.15, 0.6) },
+        chords(c, T, b0, Math.ceil(bars), 0.06, { cut: 600, attack: 2 }); [0.5, 1.5, 2.5].filter(x => x < bars).forEach(b => { c.mix.add(c.at(b0 + b), S.kick(0.8), 0.3, 0, 0.1); c.mix.add(c.at(b0 + b, 0.4), S.kick(0.5), 0.18, 0, 0.1) });
+        notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + Math.max(0.5, bars - 1), 0.5), pl, 0.08, { verb: 1.1, pan: 0.4, oct: 2 }) },
+      build(c, b0, next, bars = 3) { const ab = b0 + Math.max(0, bars - 1), nb = Math.max(1, Math.round(bars)), pre = Math.max(1, nb - 1);
+        if (bars >= 3) legato(c, T, T.motif, c.at(b0), 0.2, { cut: 2600 }); legato(c, T, T.motif.slice(-3), c.at(ab), 0.22, { cut: 3000 });
+        drums(c, b0, pre, { kick: 'four', clap: false, hats: 8, g: 0.8 }); bass(c, b0, pre, 0.28, [0, 1, 2, 3]);
+        c.mix.add(c.at(Math.max(b0, ab - 1)), S.riser(c.at(Math.min(1.75, bars - 0.25))), 0.2, 0, 0.3); for (let k = 0; k < nb; k++) c.mix.add(c.at(b0 + k), S.pad(T.chord(b0 + k), c.at(1) + 0.4, { cut: 800 + 900 * k }), 0.07 + 0.04 * k, 0, 0.3);
+        accelerate(c, c.at(ab), 3, (t, p) => c.mix.add(t, S.snare(0.5 + 0.6 * p, 0.6), 0.22 + 0.15 * p, 0, 0.2)); silentBeat(c, b0, bars) },
+      drop(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)), res = fitDeg(T.resolve, nb * 4, true); dropHits(c, b0, nb); c.mix.add(c.at(b0), S.impact(1), 0.5, 0, 0.4); drums(c, b0, nb, { kick: 'four', hats: 8, open: true, g: 1.05 }); bass(c, b0, nb, 0.4);
+        if (edm) { pump(c, b0, nb, 0.2, 3000); legato(c, T, res, c.at(b0), 0.26, { cut: 4200, oct: 2, hang: 0.5 }) }
+        else { chords(c, T, b0, nb, 0.1, { cut: 2600, attack: 0.05 }); stabs(c, b0, nb, 0.07); notesAt(c, T, res, c.at(b0), pl, 0.38, { oct: 2, tail: 0.3 }); legato(c, T, res, c.at(b0), 0.12, { cut: 3600, oct: 1, hang: 0.5 }) }
+        notesAt(c, T, res, c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.08, { oct: 2, pan: 0.3, verb: 0.4 });
+        c.mix.add(c.at(b0 + nb), S.kick(1), 0.5, 0, 0.2); c.mix.add(c.at(b0 + nb), S.impact(0.6), 0.3, 0, 0.5) },
+      night(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); chords(c, T, b0, nb, 0.07, { cut: 800, attack: Math.min(1.5, nb * 0.6) }); notesAt(c, T, fitDeg(T.home, bars * 4, true), c.at(b0), (f, d) => S.piano(f, d), 0.26, { tail: Math.min(3.5, bars * 1.5) }); if (bars >= 2.5) c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.12, 0.15, 0.6) },
     };
   }
 
@@ -195,22 +211,23 @@
         for (let k = 0, m = Math.floor(c.END * 7); k < m; k++) { const i = Math.floor(r.u() * (n - 60)), a = (r.u() < 0.5 ? -1 : 1) * (0.15 + 0.6 * r.u()); for (let j = 0; j < 50; j++) y[i + j] += a * Math.exp(-j / 6) }
         c.mix.add(0, S.lp(y, 7000), 0.5, 0, 0);
       },
-      open(c, b0) { comp(c, b0, 4, 0.1); notesAt(c, T, T.motif, c.at(b0), keys, 0.25, { pan: -0.05, verb: 0.35 }); notesAt(c, T, T.motif2, c.at(b0 + 2), keys, 0.23, { tail: 1.6 }) },
-      walk(c, b0) { comp(c, b0, 2, 0.16); kit(c, b0, 2, 0.8, { snare: false }); bass(c, b0, 2, 0.28) },
-      bazaar(c, b0) { comp(c, b0, 3, 0.15); kit(c, b0, 3); bass(c, b0, 3); notesAt(c, T, T.fast, c.at(b0), keys, 0.2, { oct: 2, pan: 0.2, tail: 0.4 }) },
-      fort(c, b0) { comp(c, b0, 3, 0.14, 0.5); kit(c, b0, 3, 0.7, { snare: false }); notesAt(c, T, T.motif, c.at(b0), keys, 0.3, { verb: 0.5, fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }) },
+      open(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); comp(c, b0, nb, 0.1); notesAt(c, T, T.motif, c.at(b0), keys, 0.25, { pan: -0.05, verb: 0.35 }); if (nb >= 4) notesAt(c, T, T.motif2, c.at(b0 + 2), keys, 0.23, { tail: 1.6 }) },
+      walk(c, b0, next, bars = 2) { const nb = Math.max(1, Math.round(bars)); comp(c, b0, nb, 0.16); kit(c, b0, nb, 0.8, { snare: false }); bass(c, b0, nb, 0.28) },
+      bazaar(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); comp(c, b0, nb, 0.15); kit(c, b0, nb); bass(c, b0, nb); notesAt(c, T, fitDeg(T.fast, nb * 4), c.at(b0), keys, 0.2, { oct: 2, pan: 0.2, tail: 0.4 }) },
+      fort(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); comp(c, b0, nb, 0.14, 0.5); kit(c, b0, nb, 0.7, { snare: false }); notesAt(c, T, T.motif, c.at(b0), keys, 0.3, { verb: 0.5, fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }) },
       still(c, b0) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 5), 0.25, 0.1, 0.5); comp(c, b0, 1, 0.12) },
-      sand(c, b0, next) { const until = next && next.kind === 'build' ? c.at(next.bar + 2, 3) : c.at(b0 + 4), d = until - c.at(b0), w = S.wind(d, 1);
+      sand(c, b0, next, bars = 3.5) { const until = next && next.kind === 'build' ? c.at(next.bar + Math.max(0, next.bars - 1), 3) : c.at(b0 + bars + 0.5), d = Math.max(1, until - c.at(b0)), w = S.wind(d, 1);
         for (let j = 0; j < w.length; j++) { const t = j / SR; w[j] *= t < 3 ? t / 3 : t > d - 4 ? 1 - 0.85 * (t - (d - 4)) / 4 : 1 } c.mix.add(c.at(b0), w, 0.4, 0, 0.05);
-        comp(c, b0, 3, 0.1, 0.5); notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + 2), keys, 0.16, { verb: 0.9, oct: 2 }) },
-      build(c, b0) { notesAt(c, T, T.motif, c.at(b0), keys, 0.3); notesAt(c, T, T.motif.slice(-3), c.at(b0 + 2), keys, 0.32); comp(c, b0, 2, 0.11); kit(c, b0, 2, 0.7);
-        c.mix.add(c.at(b0 + 1), S.riser(c.at(1.75) - c.at(0)), 0.12, 0, 0.3);
-        accelerate(c, c.at(b0 + 2), 3, (t, p, k) => c.mix.add(t, k % 2 ? S.lp(S.snare(0.5 + 0.4 * p, 0.7), 5000) : S.kick(0.4 + 0.5 * p), 0.24, 0, 0.15)); silentBeat(c, b0) },
-      drop(c, b0) { dropHits(c, b0); c.mix.add(c.at(b0), S.impact(0.6), 0.3, 0, 0.4); comp(c, b0, 3, 0.2); kit(c, b0, 3, 1.15); bass(c, b0, 3, 0.4);
-        notesAt(c, T, T.resolve, c.at(b0), keys, 0.55, { pan: -0.1 }); notesAt(c, T, T.resolve, c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.1, { oct: 2, pan: 0.3, verb: 0.4 });
-        legato(c, T, T.resolve, c.at(b0), 0.06, { cut: 1500, oct: 1, hang: 0.5 });
-        c.mix.add(c.at(b0 + 3), S.kick(1), 0.4, 0, 0.2) },
-      night(c, b0) { comp(c, b0, 4, 0.1); notesAt(c, T, T.home, c.at(b0), keys, 0.3, { tail: 3 }); c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.12, 0.15, 0.6) },
+        comp(c, b0, Math.min(3, Math.ceil(bars)), 0.1, 0.5); notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + Math.max(0.5, bars - 1.5)), keys, 0.16, { verb: 0.9, oct: 2 }) },
+      build(c, b0, next, bars = 3) { const ab = b0 + Math.max(0, bars - 1), nb = Math.max(1, Math.round(bars)), pre = Math.max(1, nb - 1);
+        if (bars >= 3) notesAt(c, T, T.motif, c.at(b0), keys, 0.3); notesAt(c, T, T.motif.slice(-3), c.at(ab), keys, 0.32); comp(c, b0, pre, 0.11); kit(c, b0, pre, 0.7);
+        c.mix.add(c.at(Math.max(b0, ab - 1)), S.riser(c.at(Math.min(1.75, bars - 0.25)) - c.at(0)), 0.12, 0, 0.3);
+        accelerate(c, c.at(ab), 3, (t, p, k) => c.mix.add(t, k % 2 ? S.lp(S.snare(0.5 + 0.4 * p, 0.7), 5000) : S.kick(0.4 + 0.5 * p), 0.24, 0, 0.15)); silentBeat(c, b0, bars) },
+      drop(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)), res = fitDeg(T.resolve, nb * 4, true); dropHits(c, b0, nb); c.mix.add(c.at(b0), S.impact(0.6), 0.3, 0, 0.4); comp(c, b0, nb, 0.2); kit(c, b0, nb, 1.15); bass(c, b0, nb, 0.4);
+        notesAt(c, T, res, c.at(b0), keys, 0.55, { pan: -0.1 }); notesAt(c, T, res, c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.1, { oct: 2, pan: 0.3, verb: 0.4 });
+        legato(c, T, res, c.at(b0), 0.06, { cut: 1500, oct: 1, hang: 0.5 });
+        c.mix.add(c.at(b0 + nb), S.kick(1), 0.4, 0, 0.2) },
+      night(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); comp(c, b0, nb, 0.1); notesAt(c, T, fitDeg(T.home, bars * 4, true), c.at(b0), keys, 0.3, { tail: Math.min(3, bars * 1.4) }); if (bars >= 2.5) c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.12, 0.15, 0.6) },
     };
   }
 
@@ -227,23 +244,24 @@
     const shake = (c, b0, bars, g = 0.12) => { for (let k = 0; k < bars; k++) for (let j = 0; j < 8; j++) c.mix.add(c.at(b0 + k, j / 2), S.shaker(j % 2 ? 0.6 : 1), g, 0.3, 0.1) };
     const beat = (c, b0, bars, g = 1, claps = true) => { for (let k = 0; k < bars; k++) { [0, 2].forEach(b => stomp(c, c.at(b0 + k, b), 0.5 * g)); if (claps) [1, 3].forEach(b => c.mix.add(c.at(b0 + k, b), S.clap(0.9), 0.26 * g, 0.1, 0.25)) } };
     return {
-      open(c, b0) { strum(c, b0, 4, 0.09, [0, 2]); notesAt(c, T, T.motif, c.at(b0), glock, 0.22, { oct: 2, pan: -0.1, verb: 0.35 }); whistle(c, T.motif2, c.at(b0 + 2), 0.16) },
-      walk(c, b0) { strum(c, b0, 2, 0.1); shake(c, b0, 2); for (let k = 0; k < 2; k++) stomp(c, c.at(b0 + k), 0.4) },
-      bazaar(c, b0) { strum(c, b0, 3, 0.11); shake(c, b0, 3, 0.14); beat(c, b0, 3); for (let k = 0; k < 3; k++) c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k), 1.6), 0.24, 0, 0.05);
-        notesAt(c, T, T.fast, c.at(b0), glock, 0.14, { oct: 2, pan: 0.2, tail: 0.3 }) },
-      fort(c, b0) { strum(c, b0, 3, 0.09, [0]); whistle(c, T.motif, c.at(b0), 0.14, { fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }); for (let k = 0; k < 3; k++) stomp(c, c.at(b0 + k), 0.35) },
+      open(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); strum(c, b0, nb, 0.09, [0, 2]); notesAt(c, T, T.motif, c.at(b0), glock, 0.22, { oct: 2, pan: -0.1, verb: 0.35 }); if (nb >= 4) whistle(c, T.motif2, c.at(b0 + 2), 0.16) },
+      walk(c, b0, next, bars = 2) { const nb = Math.max(1, Math.round(bars)); strum(c, b0, nb, 0.1); shake(c, b0, nb); for (let k = 0; k < nb; k++) stomp(c, c.at(b0 + k), 0.4) },
+      bazaar(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); strum(c, b0, nb, 0.11); shake(c, b0, nb, 0.14); beat(c, b0, nb); for (let k = 0; k < nb; k++) c.mix.add(c.at(b0 + k), S.sub(T.root(b0 + k), 1.6), 0.24, 0, 0.05);
+        notesAt(c, T, fitDeg(T.fast, nb * 4), c.at(b0), glock, 0.14, { oct: 2, pan: 0.2, tail: 0.3 }) },
+      fort(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); strum(c, b0, nb, 0.09, [0]); whistle(c, T.motif, c.at(b0), 0.14, { fx: x => S.echo(x, c.B * 0.75, 0.45, 4) }); for (let k = 0; k < nb; k++) stomp(c, c.at(b0 + k), 0.35) },
       still(c, b0) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 5), 0.28, 0.1, 0.5); strum(c, b0, 1, 0.07, [0]) },
-      sand(c, b0, next) { const until = next && next.kind === 'build' ? c.at(next.bar + 2, 3) : c.at(b0 + 4), d = until - c.at(b0), w = S.wind(d, 1);
+      sand(c, b0, next, bars = 3.5) { const until = next && next.kind === 'build' ? c.at(next.bar + Math.max(0, next.bars - 1), 3) : c.at(b0 + bars + 0.5), d = Math.max(1, until - c.at(b0)), w = S.wind(d, 1);
         for (let j = 0; j < w.length; j++) { const t = j / SR; w[j] *= t < 3 ? t / 3 : t > d - 4 ? 1 - 0.85 * (t - (d - 4)) / 4 : 1 } c.mix.add(c.at(b0), w, 0.45, 0, 0.05);
-        strum(c, b0, 3, 0.06, [0]); notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + 2), glock, 0.12, { verb: 0.9, oct: 2 }) },
-      build(c, b0) { whistle(c, T.motif, c.at(b0), 0.18); whistle(c, T.motif.slice(-3), c.at(b0 + 2), 0.2); strum(c, b0, 2, 0.1); shake(c, b0, 2);
-        c.mix.add(c.at(b0 + 1), S.riser(c.at(1.75) - c.at(0)), 0.1, 0, 0.3);
-        accelerate(c, c.at(b0 + 2), 3, (t, p, k) => k % 2 ? c.mix.add(t, S.clap(0.6 + 0.4 * p), 0.2, 0.1, 0.2) : stomp(c, t, 0.3 + 0.3 * p)); silentBeat(c, b0) },
-      drop(c, b0) { dropHits(c, b0); c.mix.add(c.at(b0), S.impact(0.5), 0.25, 0, 0.4); strum(c, b0, 3, 0.14); beat(c, b0, 3, 1.15); shake(c, b0, 3, 0.16);
-        for (let k = 0; k < 3; k++) [0, 2].forEach(b => c.mix.add(c.at(b0 + k, b), S.sub(T.root(b0 + k), 1.4), 0.32, 0, 0.05));
-        whistle(c, T.resolve, c.at(b0), 0.26); notesAt(c, T, T.resolve, c.at(b0), glock, 0.16, { oct: 2, pan: 0.25, verb: 0.35 });
-        stomp(c, c.at(b0 + 3), 0.6) },
-      night(c, b0) { strum(c, b0, 4, 0.07, [0, 2]); notesAt(c, T, T.home, c.at(b0), (f, d) => S.piano(f, d), 0.24, { tail: 3 }); c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.12, 0.15, 0.6) },
+        strum(c, b0, Math.min(3, Math.ceil(bars)), 0.06, [0]); notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + Math.max(0.5, bars - 1.5)), glock, 0.12, { verb: 0.9, oct: 2 }) },
+      build(c, b0, next, bars = 3) { const ab = b0 + Math.max(0, bars - 1), nb = Math.max(1, Math.round(bars)), pre = Math.max(1, nb - 1);
+        if (bars >= 3) whistle(c, T.motif, c.at(b0), 0.18); whistle(c, T.motif.slice(-3), c.at(ab), 0.2); strum(c, b0, pre, 0.1); shake(c, b0, pre);
+        c.mix.add(c.at(Math.max(b0, ab - 1)), S.riser(c.at(Math.min(1.75, bars - 0.25)) - c.at(0)), 0.1, 0, 0.3);
+        accelerate(c, c.at(ab), 3, (t, p, k) => k % 2 ? c.mix.add(t, S.clap(0.6 + 0.4 * p), 0.2, 0.1, 0.2) : stomp(c, t, 0.3 + 0.3 * p)); silentBeat(c, b0, bars) },
+      drop(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)), res = fitDeg(T.resolve, nb * 4, true); dropHits(c, b0, nb); c.mix.add(c.at(b0), S.impact(0.5), 0.25, 0, 0.4); strum(c, b0, nb, 0.14); beat(c, b0, nb, 1.15); shake(c, b0, nb, 0.16);
+        for (let k = 0; k < nb; k++) [0, 2].forEach(b => c.mix.add(c.at(b0 + k, b), S.sub(T.root(b0 + k), 1.4), 0.32, 0, 0.05));
+        whistle(c, res, c.at(b0), 0.26); notesAt(c, T, res, c.at(b0), glock, 0.16, { oct: 2, pan: 0.25, verb: 0.35 });
+        stomp(c, c.at(b0 + nb), 0.6) },
+      night(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); strum(c, b0, nb, 0.07, [0, 2]); notesAt(c, T, fitDeg(T.home, bars * 4, true), c.at(b0), (f, d) => S.piano(f, d), 0.24, { tail: Math.min(3, bars * 1.4) }); if (bars >= 2.5) c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.12, 0.15, 0.6) },
     };
   }
 
@@ -256,24 +274,25 @@
     const drum = (c, t, g, f0 = 56) => c.mix.add(t, S.nagara(1, f0), g, 0, 0.45);
     const horn = (c, list, t0, g, o = {}) => legato(c, T, list, t0, g, { oct: 0.5, cut: 1300, verb: 0.55, hang: 0.6, ...o });
     return {
-      open(c, b0) { strings(c, b0, 4, 0.1, { attack: 1.6, cut: 1000 }); low(c, b0, 4, 0.1); notesAt(c, T, T.motif, c.at(b0), pno, 0.32, { verb: 0.5 }); notesAt(c, T, T.motif2, c.at(b0 + 2), pno, 0.3, { tail: 2.4, verb: 0.5 }) },
-      walk(c, b0) { strings(c, b0, 2, 0.1); osti(c, b0, 2, 0.1) },
-      bazaar(c, b0) { strings(c, b0, 3, 0.11, { cut: 1800 }); osti(c, b0, 3, 0.13, 0.25); low(c, b0, 3, 0.12);
-        for (let k = 0; k < 3; k++) [0, 1.5, 2].forEach((b, i) => drum(c, c.at(b0 + k, b), i ? 0.3 : 0.45)); notesAt(c, T, T.fast, c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.12, { oct: 2, pan: 0.2, tail: 0.4 }) },
-      fort(c, b0) { strings(c, b0, 3, 0.11, { oct: 0.5, cut: 800 }); low(c, b0, 3, 0.16); horn(c, T.motif, c.at(b0), 0.16, { fx: x => S.echo(x, c.B * 0.75, 0.4, 3) }); for (let k = 0; k < 3; k++) drum(c, c.at(b0 + k), 0.35, 48) },
-      still(c, b0) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 6), 0.3, 0.1, 0.6); strings(c, b0, 2, 0.07, { attack: 1.5, cut: 900 }) },
-      sand(c, b0, next) { const until = next && next.kind === 'build' ? c.at(next.bar + 2, 3) : c.at(b0 + 4), d = until - c.at(b0), w = S.wind(d, 1);
+      open(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); strings(c, b0, nb, 0.1, { attack: nb >= 4 ? 1.6 : 0.8, cut: 1000 }); low(c, b0, nb, 0.1); notesAt(c, T, T.motif, c.at(b0), pno, 0.32, { verb: 0.5 }); if (nb >= 4) notesAt(c, T, T.motif2, c.at(b0 + 2), pno, 0.3, { tail: 2.4, verb: 0.5 }) },
+      walk(c, b0, next, bars = 2) { const nb = Math.max(1, Math.round(bars)); strings(c, b0, nb, 0.1); osti(c, b0, nb, 0.1) },
+      bazaar(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); strings(c, b0, nb, 0.11, { cut: 1800 }); osti(c, b0, nb, 0.13, 0.25); low(c, b0, nb, 0.12);
+        for (let k = 0; k < nb; k++) [0, 1.5, 2].forEach((b, i) => drum(c, c.at(b0 + k, b), i ? 0.3 : 0.45)); notesAt(c, T, fitDeg(T.fast, nb * 4), c.at(b0), (f, d) => S.bell(f, Math.min(2, d)), 0.12, { oct: 2, pan: 0.2, tail: 0.4 }) },
+      fort(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)); strings(c, b0, nb, 0.11, { oct: 0.5, cut: 800 }); low(c, b0, nb, 0.16); horn(c, T.motif, c.at(b0), 0.16, { fx: x => S.echo(x, c.B * 0.75, 0.4, 3) }); for (let k = 0; k < nb; k++) drum(c, c.at(b0 + k), 0.35, 48) },
+      still(c, b0, next, bars = 1.5) { c.mix.add(c.at(b0), S.bell(T.sa * 2, 6), 0.3, 0.1, 0.6); strings(c, b0, Math.ceil(bars), 0.07, { attack: 1.5, cut: 900 }) },
+      sand(c, b0, next, bars = 3.5) { const until = next && next.kind === 'build' ? c.at(next.bar + Math.max(0, next.bars - 1), 3) : c.at(b0 + bars + 0.5), d = Math.max(1, until - c.at(b0)), w = S.wind(d, 1);
         for (let j = 0; j < w.length; j++) { const t = j / SR; w[j] *= t < 3 ? t / 3 : t > d - 4 ? 1 - 0.85 * (t - (d - 4)) / 4 : 1 } c.mix.add(c.at(b0), w, 0.5, 0, 0.05);
-        strings(c, b0, 4, 0.07, { oct: 2, cut: 2600, attack: 2 }); low(c, b0, 3, 0.08); notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + 2), pno, 0.14, { verb: 1, oct: 2 }) },
-      build(c, b0) { notesAt(c, T, T.motif, c.at(b0), pno, 0.36); horn(c, T.motif.slice(-3), c.at(b0 + 2), 0.16); osti(c, b0, 2, 0.11, 0.25);
-        for (let k = 0; k < 3; k++) c.mix.add(c.at(b0 + k), S.pad(T.chord(b0 + k, 1), c.at(1) + 0.6, { cut: 900 + 900 * k, attack: 0.4 }), 0.09 + 0.05 * k, 0, 0.45);
-        c.mix.add(c.at(b0 + 1), S.riser(c.at(1.75) - c.at(0)), 0.14, 0, 0.3);
-        accelerate(c, c.at(b0 + 2), 3, (t, p) => drum(c, t, 0.2 + 0.3 * p, 60 + 20 * p)); silentBeat(c, b0) },
-      drop(c, b0) { dropHits(c, b0); c.mix.add(c.at(b0), S.impact(1), 0.5, 0, 0.5); strings(c, b0, 3, 0.16, { cut: 2600, attack: 0.15 }); strings(c, b0, 3, 0.08, { oct: 2, cut: 3200, attack: 0.15 }); low(c, b0, 3, 0.18);
-        horn(c, T.resolve, c.at(b0), 0.26); notesAt(c, T, T.resolve, c.at(b0), pno, 0.34, { oct: 2 }); notesAt(c, T, T.resolve, c.at(b0), (f, d) => S.bell(f, Math.min(2.5, d)), 0.08, { oct: 2, pan: 0.3, verb: 0.5 });
-        osti(c, b0, 3, 0.1); for (let k = 0; k < 3; k++) [0, 1.5, 2, 3].forEach((b, i) => drum(c, c.at(b0 + k, b), i ? 0.35 : 0.55));
-        drum(c, c.at(b0 + 3), 0.6, 44); c.mix.add(c.at(b0 + 3), S.impact(0.6), 0.3, 0, 0.5) },
-      night(c, b0) { strings(c, b0, 4, 0.07, { attack: 1.5, cut: 900 }); notesAt(c, T, T.home, c.at(b0), pno, 0.28, { tail: 3.5 }); c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.14, 0.15, 0.6) },
+        strings(c, b0, Math.ceil(bars), 0.07, { oct: 2, cut: 2600, attack: 2 }); low(c, b0, Math.min(3, Math.ceil(bars)), 0.08); notesAt(c, T, T.motif.slice(0, 3), c.at(b0 + Math.max(0.5, bars - 1.5)), pno, 0.14, { verb: 1, oct: 2 }) },
+      build(c, b0, next, bars = 3) { const ab = b0 + Math.max(0, bars - 1), nb = Math.max(1, Math.round(bars)), pre = Math.max(1, nb - 1);
+        if (bars >= 3) notesAt(c, T, T.motif, c.at(b0), pno, 0.36); horn(c, T.motif.slice(-3), c.at(ab), 0.16); osti(c, b0, pre, 0.11, 0.25);
+        for (let k = 0; k < nb; k++) c.mix.add(c.at(b0 + k), S.pad(T.chord(b0 + k, 1), c.at(1) + 0.6, { cut: 900 + 900 * k, attack: 0.4 }), 0.09 + 0.05 * k, 0, 0.45);
+        c.mix.add(c.at(Math.max(b0, ab - 1)), S.riser(c.at(Math.min(1.75, bars - 0.25)) - c.at(0)), 0.14, 0, 0.3);
+        accelerate(c, c.at(ab), 3, (t, p) => drum(c, t, 0.2 + 0.3 * p, 60 + 20 * p)); silentBeat(c, b0, bars) },
+      drop(c, b0, next, bars = 3) { const nb = Math.max(1, Math.round(bars)), res = fitDeg(T.resolve, nb * 4, true); dropHits(c, b0, nb); c.mix.add(c.at(b0), S.impact(1), 0.5, 0, 0.5); strings(c, b0, nb, 0.16, { cut: 2600, attack: 0.15 }); strings(c, b0, nb, 0.08, { oct: 2, cut: 3200, attack: 0.15 }); low(c, b0, nb, 0.18);
+        horn(c, res, c.at(b0), 0.26); notesAt(c, T, res, c.at(b0), pno, 0.34, { oct: 2 }); notesAt(c, T, res, c.at(b0), (f, d) => S.bell(f, Math.min(2.5, d)), 0.08, { oct: 2, pan: 0.3, verb: 0.5 });
+        osti(c, b0, nb, 0.1); for (let k = 0; k < nb; k++) [0, 1.5, 2, 3].forEach((b, i) => drum(c, c.at(b0 + k, b), i ? 0.35 : 0.55));
+        drum(c, c.at(b0 + nb), 0.6, 44); c.mix.add(c.at(b0 + nb), S.impact(0.6), 0.3, 0, 0.5) },
+      night(c, b0, next, bars = 4) { const nb = Math.max(1, Math.round(bars)); strings(c, b0, nb, 0.07, { attack: Math.min(1.5, nb * 0.6), cut: 900 }); notesAt(c, T, fitDeg(T.home, bars * 4, true), c.at(b0), pno, 0.28, { tail: Math.min(3.5, bars * 1.5) }); if (bars >= 2.5) c.mix.add(c.at(b0 + 2), S.bell(T.sa * 2, 6), 0.14, 0.15, 0.6) },
     };
   }
 
@@ -332,12 +351,12 @@
   }
 
   // mood: a style (MOODS); track: a library track (its style, tempo and tune); tune: a tune that overrides the track's (a model wrote it)
-  async function score(sections, { mood = 'folk', tune = null, track: tr = null, bpm = null, onStep, seed = 7 } = {}) {
+  async function score(sections, { mood = 'folk', tune = null, track: tr = null, bpm = null, onStep, seed = 7, lens = null } = {}) {
     if (tr) { mood = tr.style; tune = tune || tr.tune || null; bpm = bpm || tr.bpm }
     const m = MOODS[mood] ? mood : 'folk', B = bpm || MOODS[m].bpm;
-    if (m === 'folk') return window.Folk.score(sections, { bpm: B, tune: tune ? tuneOf(tune, 'folk') : null, onStep, seed });
+    if (m === 'folk') return window.Folk.score(sections, { bpm: B, tune: tune ? tuneOf(tune, 'folk') : null, onStep, seed, lens });
     const T = tuneOf(tune, m), A = { calm, lofi, acoustic, cinematic }[m];
-    return run(sections, { bpm: B, seed, onStep }, A ? A(T) : band(T, m === 'edm'));
+    return run(sections, { bpm: B, seed, onStep, lens }, A ? A(T) : band(T, m === 'edm'));
   }
   // which mood suits a set of photos when no one chose (kept for older callers): the best style for them
   const moodFor = photos => stylesFor(photos)[0];
